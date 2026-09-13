@@ -34,6 +34,10 @@ const BOOKS_DATA = [
         rating: 5,
         year: 2024,
         month: "October",
+        pages: 160,
+        publishYear: 1942,
+        subjects: ["Absurdism", "Philosophy", "Existentialism"],
+        synopsis: "THERE is but one truly serious philosophical problem, and that is suicide. A foundational essay introducing the absurd and the triumph of conscious revolt.",
         review: "A profound exploration of absurdism and the human condition. Camus questions whether life is worth living in an absurd world. His answer - we must imagine Sisyphus happy.",
         favorite: true,
         cover: ""
@@ -48,7 +52,11 @@ const BOOKS_DATA = [
         rating: 0,
         year: 2024,
         month: "November",
-        review: "",
+        pages: 464,
+        publishYear: 2008,
+        subjects: ["Software Engineering", "Refactoring", "Clean Architecture"],
+        synopsis: "Even bad code can function. But if code isn't clean, it can bring a development organization to its knees. Principles, patterns, and practices of writing clean code.",
+        review: "Essential guide to crafting maintainable, expressive, and resilient software systems.",
         favorite: false,
         cover: ""
     },
@@ -62,6 +70,10 @@ const BOOKS_DATA = [
         rating: 5,
         year: 2024,
         month: "September",
+        pages: 512,
+        publishYear: 2011,
+        subjects: ["Cognitive Biases", "Behavioral Economics", "Decision Theory"],
+        synopsis: "An intellectual tour de force explaining the two systems that drive the way we think: System 1 (fast, intuitive) and System 2 (slow, deliberate).",
         review: "Fascinating insight into how we make decisions. The two systems of thinking - fast and intuitive vs slow and deliberate - explain so much about human behavior.",
         favorite: true,
         cover: ""
@@ -76,6 +88,10 @@ const BOOKS_DATA = [
         rating: 5,
         year: 2023,
         month: "December",
+        pages: 328,
+        publishYear: 1949,
+        subjects: ["Dystopian", "Totalitarianism", "Surveillance"],
+        synopsis: "Winston Smith toils for the Ministry of Truth, rewriting history to satisfy the demands of the Ministry of Love in a world ruled by Big Brother.",
         review: "A chilling dystopian masterpiece that feels increasingly relevant. Big Brother is watching, and doublethink is real.",
         favorite: true,
         cover: ""
@@ -90,6 +106,10 @@ const BOOKS_DATA = [
         rating: 4,
         year: 2024,
         month: "August",
+        pages: 320,
+        publishYear: 2018,
+        subjects: ["Habit Formation", "Systems Thinking", "Personal Growth"],
+        synopsis: "No matter your goals, Atomic Habits offers a proven framework for improving every day. The compound effect of tiny changes.",
         review: "Practical strategies for building good habits and breaking bad ones. The 1% improvement philosophy is powerful and actionable.",
         favorite: false,
         cover: ""
@@ -104,6 +124,10 @@ const BOOKS_DATA = [
         rating: 5,
         year: 2024,
         month: "October",
+        pages: 123,
+        publishYear: 1942,
+        subjects: ["Absurdism", "Existentialism", "French Literature"],
+        synopsis: "Through the story of an ordinary man unwittingly drawn into a senseless murder on an Algerian beach, Camus explores what he termed 'the nakedness of man facing the absurd.'",
         review: "Meursault's emotional detachment and the absurdity of his trial create a haunting narrative about society's expectations and existential freedom.",
         favorite: true,
         cover: ""
@@ -118,7 +142,11 @@ const BOOKS_DATA = [
         rating: 0,
         year: 2024,
         month: "",
-        review: "",
+        pages: 616,
+        publishYear: 2017,
+        subjects: ["Distributed Systems", "Data Modeling", "Scalability"],
+        synopsis: "The definitive guide to the architecture of data systems: storage engines, transactions, replication, partitioning, and stream processing.",
+        review: "Deep architectural dive into the foundational trade-offs of modern distributed systems.",
         favorite: false,
         cover: ""
     },
@@ -132,14 +160,14 @@ const BOOKS_DATA = [
         rating: 4,
         year: 2024,
         month: "July",
+        pages: 304,
+        publishYear: 2016,
+        subjects: ["Deep Focus", "Deliberate Practice", "Cognitive Capacity"],
+        synopsis: "Deep work is the ability to focus without distraction on a cognitively demanding task. A skill that allows you to quickly master complicated information.",
         review: "Compelling argument for focused work in a distracted world. The strategies for cultivating deep work habits are immediately applicable.",
         favorite: false,
         cover: ""
     }
-    
-    // ADD MORE BOOKS HERE - just copy the structure above
-    // Remember to increment the id number
-    // Find ISBNs at: https://openlibrary.org or on the book's back cover
 ];
 
 /**
@@ -165,10 +193,15 @@ const STATUS_LABELS = {
     "want-to-read": "Want to Read"
 };
 
-/**
- * Open Library API Integration
- * Fetches book cover and metadata from Open Library
- */
+// ========================================
+// OPEN LIBRARY API & CACHING ENGINE
+// Batched, cached, and resilient book metadata enrichment
+// ========================================
+
+const BOOKS_CONFIG = {
+    cacheKey: 'books_enrichment_cache_v2',
+    cacheTTL: 7 * 24 * 60 * 60 * 1000 // 7 days in milliseconds
+};
 
 /**
  * Get book cover URL from Open Library using ISBN
@@ -182,46 +215,102 @@ function getOpenLibraryCover(isbn, size = 'M') {
 }
 
 /**
- * Fetch book data from Open Library API
- * @param {string} isbn - Book ISBN
- * @returns {Promise<Object>} Book data from API
+ * Retrieve cached book enrichment map from localStorage
+ * @returns {Object} Map of ISBN -> metadata
  */
-async function fetchBookFromOpenLibrary(isbn) {
-    if (!isbn) return null;
-    
+function getCachedEnrichment() {
     try {
-        const response = await fetch(`https://openlibrary.org/isbn/${isbn}.json`);
-        if (!response.ok) return null;
-        return await response.json();
-    } catch (error) {
-        logger.warn(`Failed to fetch book data for ISBN ${isbn}:`, error);
-        return null;
-    }
+        const item = JSON.parse(localStorage.getItem(BOOKS_CONFIG.cacheKey));
+        if (item && item.ts && (Date.now() - item.ts < BOOKS_CONFIG.cacheTTL)) {
+            return item.data || {};
+        }
+    } catch (_) {}
+    return {};
 }
 
 /**
- * Enrich book data with Open Library information
- * @param {Object} book - Book data object
- * @returns {Promise<Object>} Enriched book data
+ * Persist book enrichment map to localStorage
+ * @param {Object} data - Map of ISBN -> metadata
  */
-async function enrichBookWithOpenLibrary(book) {
-    if (!book.isbn) return book;
-    
-    // If cover is not manually set, fetch from Open Library
-    if (!book.cover) {
-        book.cover = getOpenLibraryCover(book.isbn, 'L');
+function saveCachedEnrichment(data) {
+    try {
+        localStorage.setItem(BOOKS_CONFIG.cacheKey, JSON.stringify({
+            ts: Date.now(),
+            data
+        }));
+    } catch (_) {}
+}
+
+/**
+ * Enrich books collection in batch with persistent caching and baseline resilience
+ * @param {Array<Object>} books - Array of book objects
+ * @returns {Promise<Array<Object>>} Enriched books
+ */
+async function enrichBooksBatch(books) {
+    const cached = getCachedEnrichment();
+    const missingISBNs = [];
+
+    // First apply local cache / baseline data
+    const enriched = books.map(book => {
+        const item = { ...book };
+        const meta = (book.isbn && cached[book.isbn]) ? cached[book.isbn] : null;
+
+        if (meta) {
+            item.pages = meta.numberOfPages || item.pages;
+            item.publishDate = meta.publishDate || item.publishDate;
+            item.publishers = meta.publishers || item.publishers;
+            item.subjects = (meta.subjects && meta.subjects.length) ? meta.subjects : item.subjects;
+            item.synopsis = meta.synopsis || item.synopsis;
+            item.openLibraryUrl = meta.url || item.openLibraryUrl;
+        } else if (book.isbn) {
+            missingISBNs.push(book.isbn);
+        }
+
+        if (!item.cover && book.isbn) {
+            item.cover = getOpenLibraryCover(book.isbn, 'L');
+        }
+
+        return item;
+    });
+
+    // If there are un-cached ISBNs, fetch in a single batched HTTP request
+    if (missingISBNs.length > 0) {
+        try {
+            const bibkeys = missingISBNs.map(i => `ISBN:${i}`).join(',');
+            const res = await fetch(`https://openlibrary.org/api/books?bibkeys=${bibkeys}&format=json&jscmd=data`, {
+                headers: { 'User-Agent': 'Portfolio-Ghiridhar/2.0 (ghiridhars@gmail.com)' }
+            });
+            if (res.ok) {
+                const apiData = await res.json();
+                const newCache = { ...cached };
+
+                enriched.forEach(book => {
+                    const bData = apiData[`ISBN:${book.isbn}`];
+                    if (bData) {
+                        const meta = {
+                            numberOfPages: bData.number_of_pages || null,
+                            publishDate: bData.publish_date || null,
+                            publishers: bData.publishers?.map(p => p.name) || null,
+                            subjects: bData.subjects?.slice(0, 3).map(s => s.name) || null,
+                            synopsis: bData.excerpts?.[0]?.text || null,
+                            url: bData.url || null
+                        };
+                        newCache[book.isbn] = meta;
+                        if (meta.numberOfPages) book.pages = meta.numberOfPages;
+                        if (meta.publishDate) book.publishDate = meta.publishDate;
+                        if (meta.subjects?.length) book.subjects = meta.subjects;
+                        if (meta.synopsis) book.synopsis = meta.synopsis;
+                        if (meta.url) book.openLibraryUrl = meta.url;
+                    }
+                });
+
+                saveCachedEnrichment(newCache);
+                logger.log(`✅ Open Library enriched ${missingISBNs.length} books in batch`);
+            }
+        } catch (err) {
+            logger.warn('Open Library batch fetch bypassed (using local baseline):', err);
+        }
     }
-    
-    // Optionally fetch additional metadata
-    const apiData = await fetchBookFromOpenLibrary(book.isbn);
-    if (apiData) {
-        // Add any additional data you want from the API
-        book.openLibraryData = {
-            numberOfPages: apiData.number_of_pages,
-            publishDate: apiData.publish_date,
-            publishers: apiData.publishers
-        };
-    }
-    
-    return book;
+
+    return enriched;
 }

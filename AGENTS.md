@@ -12,7 +12,6 @@ Personal portfolio and interactive web playground built with vanilla HTML5, CSS3
   - `js/ambient.js`: Open-Meteo weather telemetry and offline Julian astronomical lunar calculator.
   - `js/main.js`: Core UI orchestrator (theme toggle, Sisyphus monogram micro-physics).
   - `js/gallery3d.js`: Three.js 3D wall art gallery.
-  - `js/command-palette.js`: Retro terminal command palette (`Ctrl+K`).
 - **Design Language**: Monochrome brutalist retro-tech aesthetic with light/dark theme persistence.
 
 ## Verification

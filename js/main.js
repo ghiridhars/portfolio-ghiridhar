@@ -755,7 +755,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Log message for learning purposes
     logger.log('Portfolio website loaded successfully! 🚀');
     logger.log('Current theme:', document.documentElement.getAttribute('data-theme'));
-    logger.log('Press Ctrl+K to open command palette');
 });
 
 // Export functions if using modules (optional for learning)

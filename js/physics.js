@@ -397,6 +397,13 @@ class TiltElement {
     }
 
     update(deltaTime) {
+        if (!this.isHovering && this.springX.isSettled && this.springY.isSettled && this.springScale.isSettled) {
+            if (this.element.style.transform !== '') {
+                this.element.style.transform = '';
+            }
+            return;
+        }
+
         this.springX.update(deltaTime);
         this.springY.update(deltaTime);
         this.springScale.update(deltaTime);
@@ -660,9 +667,25 @@ class PhysicsWorld {
     }
 
     addTilt(element, options = {}) {
+        if (!element) return null;
+        if (element._physicsTilt) return element._physicsTilt;
         const tilt = new TiltElement(element, options);
+        element._physicsTilt = tilt;
         this.tiltElements.push(tilt);
         return tilt;
+    }
+
+    attachCardTilt(root = document) {
+        if (!root) return;
+        const selector = '.portfolio-item, .card, .stoic-quote-card, .apod-card, .books-hub-card, .book-item, .stat-card, .project-card, .radar-card, .info-item';
+        const cards = root.querySelectorAll ? root.querySelectorAll(selector) : [];
+        cards.forEach(card => {
+            this.addTilt(card, {
+                maxTilt: 8,
+                scale: 1.02,
+                perspective: 1000
+            });
+        });
     }
 
     addFloating(element, options = {}) {
@@ -782,14 +805,38 @@ function initPhysics() {
         });
     });
 
-    // Add tilt effect to cards
-    document.querySelectorAll('.portfolio-item, .book-card, .stat-card, .project-card').forEach(card => {
-        physicsWorld.addTilt(card, {
-            maxTilt: 8,
-            scale: 1.02,
-            perspective: 1000
+    // Add tilt effect to all cards across the site
+    physicsWorld.attachCardTilt(document);
+
+    // Automatically observe dynamic card insertions (e.g. books library catalog, tech radar feed)
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+        const cardSelector = '.portfolio-item, .card, .stoic-quote-card, .apod-card, .books-hub-card, .book-item, .stat-card, .project-card, .radar-card, .info-item';
+        const cardObserver = new MutationObserver((mutations) => {
+            let hasNewCards = false;
+            for (const m of mutations) {
+                if (m.addedNodes && m.addedNodes.length > 0) {
+                    for (const node of m.addedNodes) {
+                        if (node.nodeType === 1) {
+                            if (node.matches && node.matches(cardSelector)) {
+                                hasNewCards = true;
+                                break;
+                            }
+                            if (node.querySelector && node.querySelector(cardSelector)) {
+                                hasNewCards = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (hasNewCards) break;
+            }
+            if (hasNewCards) {
+                physicsWorld.attachCardTilt(document);
+            }
         });
-    });
+
+        cardObserver.observe(document.body, { childList: true, subtree: true });
+    }
 
     // Add ripple to interactive elements
     document.querySelectorAll('.btn, .theme-toggle, .nav-toggle').forEach(el => {

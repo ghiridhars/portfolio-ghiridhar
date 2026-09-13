@@ -126,7 +126,7 @@ function generateAmbientHUD() {
         </div>
         <div class="hud-panel" id="hudPanel">
             <div class="hud-panel-header">
-                <span>Telemetry Status</span>
+                <span>Atmospheric Telemetry</span>
                 <span id="hudStatusDot">● LIVE</span>
             </div>
             <div class="hud-panel-grid">
@@ -135,17 +135,40 @@ function generateAmbientHUD() {
                     <span class="hud-stat-val" id="weather-apparent">—</span>
                 </div>
                 <div class="hud-stat-row">
+                    <span class="hud-stat-label">Pressure:</span>
+                    <span class="hud-stat-val" id="weather-pressure">—</span>
+                </div>
+                <div class="hud-stat-row">
                     <span class="hud-stat-label">Humidity:</span>
                     <span class="hud-stat-val" id="weather-humidity">—</span>
+                </div>
+                <div class="hud-stat-row">
+                    <span class="hud-stat-label">UV Index:</span>
+                    <span class="hud-stat-val" id="weather-uv">—</span>
                 </div>
                 <div class="hud-stat-row">
                     <span class="hud-stat-label">Wind Velocity:</span>
                     <span class="hud-stat-val" id="weather-wind">—</span>
                 </div>
                 <div class="hud-stat-row">
-                    <span class="hud-stat-label">Lunar Cycle:</span>
+                    <span class="hud-stat-label">Air Quality:</span>
+                    <span class="hud-stat-val" id="weather-aqi">—</span>
+                </div>
+                <div class="hud-stat-row">
+                    <span class="hud-stat-label">Solar Window:</span>
+                    <span class="hud-stat-val" id="weather-solar">—</span>
+                </div>
+                <div class="hud-stat-row">
+                    <span class="hud-stat-label">Lunar Phase:</span>
                     <span class="hud-stat-val" id="weather-lunar-age">—</span>
                 </div>
+            </div>
+            <div class="hud-trend-section" id="hudTrendSection" style="display:none;">
+                <div class="hud-trend-header">
+                    <span class="hud-trend-title">12H Temperature Trend</span>
+                    <span class="hud-trend-range" id="weather-trend-range">—</span>
+                </div>
+                <div class="hud-sparkline-wrapper" id="hudSparkline"></div>
             </div>
         </div>
     </aside>
@@ -249,7 +272,7 @@ function initGoatCounter() {
     const script = document.createElement('script');
     script.async = true;
     script.src = '//gc.zgo.at/count.js';
-    script.setAttribute('data-goatcounter', 'https://your-site.goatcounter.com/count');
+    script.setAttribute('data-goatcounter', 'https://ghiridhars.goatcounter.com/count');
     document.head.appendChild(script);
     
     logger.log('🐐 GoatCounter initialized');
@@ -277,7 +300,9 @@ document.addEventListener('DOMContentLoaded', () => {
 // Export for module usage
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
+        generateBrandLogo,
         generateNavigation,
+        generateAmbientHUD,
         generateFooter,
         initComponents,
         initAnalytics,

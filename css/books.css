@@ -55,6 +55,216 @@
     }
 }
 
+/* ========================================
+   STACKED DUAL-CARD ACCORDION HUB
+   ======================================== */
+
+.books-hub-section {
+    padding: var(--spacing-md) 0 var(--spacing-3xl) 0;
+}
+
+.books-hub-container {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+.books-hub-card {
+    border: 2px solid var(--border-color);
+    background-color: var(--bg-white);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+}
+
+.books-hub-card:hover {
+    border-color: var(--text-dark);
+}
+
+.books-hub-card.is-open {
+    border-color: var(--text-dark);
+    box-shadow: 4px 4px 0 var(--border-color);
+}
+
+.hub-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 1.75rem;
+    cursor: pointer;
+    background-color: var(--bg-gray);
+    border-bottom: 2px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    user-select: none;
+}
+
+.hub-card-header:hover {
+    background-color: var(--bg-hover);
+}
+
+.books-hub-card.is-open .hub-card-header {
+    border-bottom-color: var(--border-color);
+    background-color: var(--bg-white);
+}
+
+.hub-card-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.hub-card-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--text-dark);
+    opacity: 0.8;
+}
+
+.hub-card-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--text-dark);
+}
+
+.hub-card-icon {
+    font-size: 1.5rem;
+}
+
+.hub-card-summary {
+    font-size: 0.92rem;
+    color: var(--text-dark);
+    opacity: 0.72;
+    margin: 0;
+    line-height: 1.45;
+    max-width: 540px;
+}
+
+.hub-card-header-right {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: 1rem;
+}
+
+.hub-card-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border: 2px solid var(--border-color);
+    background-color: var(--bg-white);
+    color: var(--text-dark);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+}
+
+.hub-card-header:hover .hub-card-action {
+    border-color: var(--text-dark);
+    background-color: var(--text-dark);
+    color: var(--bg-white);
+}
+
+.chevron-icon {
+    font-size: 1.25rem;
+    transition: transform 0.3s ease;
+}
+
+.books-hub-card.is-open .chevron-icon {
+    transform: rotate(180deg);
+}
+
+.hub-card-body {
+    padding: 2rem 1.75rem;
+    animation: fadeInHub 0.3s ease-out;
+}
+
+@keyframes fadeInHub {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* In-Card Trivia Adjustments */
+.hub-card-body .trivia-container {
+    max-width: 100%;
+    margin: 0;
+}
+
+.hub-card-body .trivia-start,
+.hub-card-body .trivia-quiz,
+.hub-card-body .trivia-results {
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-gray);
+}
+
+/* In-Card Library Adjustments */
+.card-stats-wrapper {
+    margin-bottom: var(--spacing-xl);
+    padding-bottom: var(--spacing-lg);
+    border-bottom: 2px dashed var(--border-color);
+}
+
+.card-stats-wrapper .reading-stats {
+    padding: 0;
+    background: transparent;
+}
+
+.card-controls-wrapper {
+    margin-bottom: var(--spacing-lg);
+}
+
+.hub-card-body .book-filters,
+.hub-card-body .status-filters {
+    padding: var(--spacing-xs) 0 var(--spacing-md) 0;
+    background-color: transparent;
+}
+
+.hub-card-body .books-grid {
+    margin-top: var(--spacing-xl);
+    padding-top: var(--spacing-lg);
+    border-top: 2px solid var(--border-color);
+}
+
+@media (max-width: 768px) {
+    .hub-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.25rem 1.25rem;
+    }
+
+    .hub-card-header-right {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-end;
+    }
+
+    .hub-card-body {
+        padding: 1.25rem 1rem;
+    }
+
+    .hub-card-title {
+        font-size: 1.25rem;
+    }
+}
+
 /* Reading Stats */
 .reading-stats {
     padding: var(--spacing-xl) 0;
@@ -237,7 +447,8 @@
 
 .book-item:hover {
     border-color: var(--text-dark);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transform: translateY(-3px);
+    box-shadow: 4px 4px 0 var(--border-color);
 }
 
 /* Book Cover */
@@ -892,4 +1103,395 @@
     .trivia-header {
         padding: var(--spacing-sm) var(--spacing-md);
     }
+}
+
+/* ========================================
+   BOOK ENRICHMENT & READING ANALYTICS
+   ======================================== */
+
+.stats-grid.stats-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+@media (max-width: 900px) {
+    .stats-grid.stats-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .stats-grid.stats-grid-4 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Collection Balance Distribution Bar */
+.reading-balance-container {
+    margin-top: var(--spacing-md);
+    padding: var(--spacing-md);
+    border: 2px solid var(--border-color);
+    background-color: var(--bg-white);
+}
+
+.reading-balance-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.reading-balance-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dark);
+}
+
+.reading-balance-summary {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono, monospace);
+}
+
+.reading-balance-bar {
+    width: 100%;
+    height: 12px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    overflow: hidden;
+    background-color: var(--bg-gray);
+}
+
+.balance-segment {
+    height: 100%;
+    transition: width 0.4s ease;
+    position: relative;
+}
+
+.balance-segment:hover {
+    filter: brightness(1.2);
+}
+
+.reading-balance-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+.balance-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    color: var(--text-dark);
+}
+
+.balance-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+    display: inline-block;
+}
+
+.balance-legend-pct {
+    font-weight: 700;
+    font-family: var(--font-mono, monospace);
+    opacity: 0.75;
+}
+
+/* Book Card Enhancements */
+.book-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.book-title-row .book-title {
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.book-title-row .book-title:hover {
+    color: var(--accent-color, #4f46e5);
+}
+
+.book-category-pill {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--border-color);
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--bg-gray);
+}
+
+.book-subjects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0.4rem 0;
+}
+
+.subject-pill {
+    font-size: 0.65rem;
+    padding: 0.1rem 0.4rem;
+    border: 1px dashed var(--border-color);
+    opacity: 0.8;
+    background-color: transparent;
+    font-family: var(--font-mono, monospace);
+}
+
+.book-pub-year {
+    font-size: 0.75rem;
+    opacity: 0.75;
+}
+
+.book-card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-dossier {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-dark);
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+}
+
+.btn-dossier:hover {
+    background: var(--text-dark);
+    color: var(--bg-white);
+}
+
+/* ========================================
+   BOOK DOSSIER INTERACTIVE MODAL
+   ======================================== */
+
+.book-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.book-modal-dialog {
+    background: var(--bg-white);
+    border: 2px solid var(--border-color);
+    max-width: 720px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    animation: modalScaleUp 0.18s ease-out;
+}
+
+@keyframes modalScaleUp {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.book-modal-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+    color: var(--text-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+    z-index: 10;
+}
+
+.book-modal-close:hover {
+    background: var(--text-dark);
+    color: var(--bg-white);
+}
+
+.book-modal-content {
+    padding: 1.5rem;
+}
+
+.dossier-layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 600px) {
+    .dossier-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.dossier-cover-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.dossier-cover-img {
+    width: 100%;
+    max-width: 200px;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    border: 2px solid var(--border-color);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.dossier-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.dossier-header {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.dossier-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-gray);
+}
+
+.dossier-badge.status {
+    border-style: dashed;
+}
+
+.dossier-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    color: var(--text-dark);
+}
+
+.dossier-author {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.dossier-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.dossier-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    border: 1px solid var(--border-color);
+    padding: 0.5rem 0.75rem;
+    background: var(--bg-gray);
+    margin: 0.35rem 0;
+}
+
+.dossier-metric {
+    display: flex;
+    flex-direction: column;
+}
+
+.dossier-metric-val {
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-family: var(--font-mono, monospace);
+    color: var(--text-dark);
+}
+
+.dossier-metric-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
+}
+
+.dossier-synopsis,
+.dossier-review {
+    padding: 0.65rem;
+    border-left: 2px solid var(--border-color);
+    background: var(--bg-gray);
+}
+
+.dossier-synopsis h4,
+.dossier-review h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dark);
+}
+
+.dossier-synopsis p,
+.dossier-review p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--text-dark);
+}
+
+.dossier-footer {
+    margin-top: 0.5rem;
+}
+
+.btn-dossier-link {
+    display: inline-block;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--border-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--text-dark);
+    transition: all 0.15s ease;
+}
+
+.btn-dossier-link:hover {
+    background: var(--text-dark);
+    color: var(--bg-white);
 }

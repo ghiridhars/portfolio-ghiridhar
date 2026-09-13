@@ -13,7 +13,7 @@
         return;
     }
 
-    // ─── Canvas ────────────────────────────────────────────────────────────────
+    // Canvas
     let W = container.clientWidth  || 240;
     let H = container.clientHeight || 150;
 
@@ -23,13 +23,13 @@
     container.appendChild(canvas);
     const ctx = canvas.getContext('2d');
 
-    // ─── Theme ─────────────────────────────────────────────────────────────────
+    // Theme
     function getColor() {
         return document.documentElement.getAttribute('data-theme') === 'dark'
             ? '#ffffff' : '#000000';
     }
 
-    // ─── Cubic Bézier hill ─────────────────────────────────────────────────────
+    // Cubic Bézier hill
     // P3 is kept LOW enough (28% from top) so the figure's head always stays
     // in frame — feet land at ~H*0.25 at the crest, head at ~H*0.06.
     let P0, P1, P2, P3;
@@ -44,7 +44,7 @@
         STICK_H   = Math.max(20, Math.round(H * 0.20));
     }
 
-    // ─── Bézier math ───────────────────────────────────────────────────────────
+    // Bézier math
     function bezierPoint(t) {
         const mt = 1 - t;
         return {
@@ -74,7 +74,7 @@
         return Math.atan2(tan.y, tan.x);
     }
 
-    // ─── State ─────────────────────────────────────────────────────────────────
+    // State
     const IDLE_T        = 0.07;
     const MAX_T         = 0.90;   // stop before crest clips top edge
     const PUSH_SPEED    = 0.024;  // normal hover speed
@@ -89,7 +89,7 @@
     let lastTime     = performance.now();
     let frameId      = null;
 
-    // ─── Input events ──────────────────────────────────────────────────────────
+    // Input events
     canvas.addEventListener('mouseenter', () => { isHovered = true;  rolling = false; });
     canvas.addEventListener('mouseleave', () => { isHovered = false; isClicking = false; });
     canvas.addEventListener('mousedown',  () => { if (isHovered) isClicking = true; });
@@ -98,7 +98,7 @@
     // Safety: release on global mouseup too (e.g., drag out)
     window.addEventListener('mouseup', () => { isClicking = false; });
 
-    // ─── Draw: hill ────────────────────────────────────────────────────────────
+    // Draw: hill
     function drawHill(color) {
         ctx.beginPath();
         ctx.moveTo(P0.x, H);
@@ -119,7 +119,7 @@
         ctx.stroke();
     }
 
-    // ─── Draw: click-burst indicator ───────────────────────────────────────────
+    // Draw: click-burst indicator
     // Small radiating arcs when clicking to give tactile feedback
     let burstFrames = 0;
     function drawBurst(bx, by, color) {
@@ -135,7 +135,7 @@
         burstFrames--;
     }
 
-    // ─── Draw: boulder ─────────────────────────────────────────────────────────
+    // Draw: boulder
     function drawBoulder(bx, by, angle, color) {
         ctx.save();
         ctx.translate(bx, by);
@@ -164,7 +164,7 @@
         ctx.restore();
     }
 
-    // ─── Draw: stick figure ────────────────────────────────────────────────────
+    // Draw: stick figure
     function drawSisyphus(sx, sy, angle, pushing, color) {
         ctx.save();
         ctx.translate(sx, sy);
@@ -229,7 +229,7 @@
         ctx.restore();
     }
 
-    // ─── Frame loop ────────────────────────────────────────────────────────────
+    // Frame loop
     function frame(ts) {
         const dt = Math.min((ts - lastTime) / 1000, 0.06);
         lastTime = ts;
@@ -267,7 +267,7 @@
         frameId = requestAnimationFrame(frame);
     }
 
-    // ─── Resize ────────────────────────────────────────────────────────────────
+    // Resize
     function resize() {
         W = container.clientWidth  || 240;
         H = container.clientHeight || 150;
@@ -278,7 +278,7 @@
         recomputeGeometry();
     }
 
-    // ─── Boot ──────────────────────────────────────────────────────────────────
+    // Boot
     resize();
     lastTime = performance.now();
     frameId  = requestAnimationFrame(frame);

@@ -1,12 +1,7 @@
-/**
- * 3D Celestial Space & Astrometry Background Engine
- * Features:
- * 1. 3D Volumetric Perspective Projection Starfield
- * 2. Scroll Warp Velocity & Dynamic Motion Streaks
- * 3. Gravitational Cursor Spacetime Well (Lensing & Vortex)
- * 4. Astrometry Coordinates HUD for Constellation Vectors
- * 5. Monochrome Theme Inversion (Dark/Light) & Tab Power-Saving
- */
+// ========================================
+// CELESTIAL SPACE & ASTROMETRY ENGINE
+// Volumetric starfield with perspective projection and cursor gravitation
+// ========================================
 
 (function () {
     'use strict';
@@ -544,7 +539,7 @@
                 tag === 'input' ||
                 tag === 'textarea' ||
                 tag === 'select' ||
-                e.target.closest('button, a, input, textarea, select, .nav-brand, .ambient-hud, .command-palette')
+                e.target.closest('button, a, input, textarea, select, .nav-brand, .ambient-hud')
             );
 
             if (!isInteractive && e.button === 0) {

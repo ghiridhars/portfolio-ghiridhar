@@ -33,30 +33,50 @@
 
 /* Cards with tilt effect */
 .portfolio-item,
-.book-card,
+.card,
+.stoic-quote-card,
+.apod-card,
+.books-hub-card,
+.book-item,
 .stat-card,
-.project-card {
+.project-card,
+.radar-card,
+.info-item {
     will-change: transform;
     transform-style: preserve-3d;
-    transition: box-shadow 0.3s ease !important;
+    transition: box-shadow 0.3s ease, border-color 0.25s ease !important;
 }
 
 .portfolio-item:hover,
-.book-card:hover,
+.card:hover,
+.stoic-quote-card:hover,
+.apod-card:hover,
+.books-hub-card:hover,
+.book-item:hover,
 .stat-card:hover,
-.project-card:hover {
+.project-card:hover,
+.radar-card:hover,
+.info-item:hover {
     box-shadow: 
         0 25px 50px -12px rgba(0, 0, 0, 0.25),
         0 0 0 1px var(--border-color);
+    border-color: var(--text-dark);
 }
 
 [data-theme="dark"] .portfolio-item:hover,
-[data-theme="dark"] .book-card:hover,
+[data-theme="dark"] .card:hover,
+[data-theme="dark"] .stoic-quote-card:hover,
+[data-theme="dark"] .apod-card:hover,
+[data-theme="dark"] .books-hub-card:hover,
+[data-theme="dark"] .book-item:hover,
 [data-theme="dark"] .stat-card:hover,
-[data-theme="dark"] .project-card:hover {
+[data-theme="dark"] .project-card:hover,
+[data-theme="dark"] .radar-card:hover,
+[data-theme="dark"] .info-item:hover {
     box-shadow: 
         0 25px 50px -12px rgba(255, 255, 255, 0.15),
         0 0 0 1px var(--border-color);
+    border-color: var(--text-dark);
 }
 
 /* Ripple container */
@@ -293,9 +313,15 @@
     .btn-primary,
     .btn-secondary,
     .portfolio-item,
-    .book-card,
+    .card,
+    .stoic-quote-card,
+    .apod-card,
+    .books-hub-card,
+    .book-item,
     .stat-card,
     .project-card,
+    .radar-card,
+    .info-item,
     .nav-menu a,
     .nav-logo,
     .hero-title .highlight {
@@ -312,9 +338,15 @@
 /* Touch device optimizations */
 @media (hover: none) and (pointer: coarse) {
     .portfolio-item,
-    .book-card,
+    .card,
+    .stoic-quote-card,
+    .apod-card,
+    .books-hub-card,
+    .book-item,
     .stat-card,
-    .project-card {
+    .project-card,
+    .radar-card,
+    .info-item {
         transform: none !important;
     }
     

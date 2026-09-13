@@ -757,11 +757,297 @@ async function initGitHub() {
         if (githubLink && profileData) {
             githubLink.href = profileData.html_url;
         }
+
+        // Initialize Tech Radar Ecosystem Pulse
+        initTechRadar();
         
     } catch (error) {
         logger.error('❌ Error initializing GitHub:', error);
         showErrorState('Failed to load GitHub data');
+        initTechRadar(); // Ensure radar still mounts with presets even if user profile fails
     }
+}
+
+// ========================================
+// TECH RADAR & ECOSYSTEM PULSE ENGINE
+// Curated real-time open-source discovery
+// ========================================
+
+const TECH_RADAR_CONFIG = {
+    cacheKey: 'github_tech_radar_cache_v2',
+    cacheTTL: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
+    channels: {
+        spring: {
+            title: 'Java & Spring Ecosystem',
+            query: 'topic:spring-boot+language:java+stars:>1000',
+            presets: [
+                {
+                    name: 'spring-projects/spring-ai',
+                    url: 'https://github.com/spring-projects/spring-ai',
+                    description: 'An Application Framework for AI Engineering in Java, bringing portable abstractions for models, prompts, and vector stores to Spring.',
+                    stars: 4800,
+                    language: 'Java',
+                    topics: ['spring-boot', 'ai-agents', 'rag', 'llm'],
+                    updated: 'Active'
+                },
+                {
+                    name: 'langchain4j/langchain4j',
+                    url: 'https://github.com/langchain4j/langchain4j',
+                    description: 'Java implementation of LangChain: effortlessly integrate LLMs, RAG pipelines, and AI agent tool calling into enterprise Java.',
+                    stars: 6400,
+                    language: 'Java',
+                    topics: ['java', 'llm-orchestration', 'enterprise', 'rag'],
+                    updated: 'Active'
+                },
+                {
+                    name: 'conductor-oss/conductor',
+                    url: 'https://github.com/conductor-oss/conductor',
+                    description: 'Conductor is an event-driven orchestration platform created at Netflix to orchestrate microservices and long-running distributed workflows.',
+                    stars: 32200,
+                    language: 'Java',
+                    topics: ['orchestration', 'microservices', 'distributed-systems'],
+                    updated: 'Active'
+                },
+                {
+                    name: 'spring-projects/spring-boot',
+                    url: 'https://github.com/spring-projects/spring-boot',
+                    description: 'Spring Boot helps you create Spring-powered, production-grade applications and microservices with minimal configuration.',
+                    stars: 81500,
+                    language: 'Java',
+                    topics: ['spring-framework', 'microservices', 'cloud-native'],
+                    updated: 'Active'
+                }
+            ]
+        },
+        cloud: {
+            title: 'Cloud & Distributed Systems',
+            query: 'topic:microservices+topic:cloud-native+stars:>2000',
+            presets: [
+                {
+                    name: 'dapr/dapr',
+                    url: 'https://github.com/dapr/dapr',
+                    description: 'Dapr (Distributed Application Runtime) provides resilient, event-driven building blocks for microservices across any language.',
+                    stars: 24200,
+                    language: 'Go',
+                    topics: ['distributed-systems', 'microservices', 'cloud-native'],
+                    updated: 'Active'
+                },
+                {
+                    name: 'temporalio/temporal',
+                    url: 'https://github.com/temporalio/temporal',
+                    description: 'Temporal service and CLI: developer-first open-source platform for fault-tolerant, resilient distributed background execution.',
+                    stars: 16800,
+                    language: 'Go',
+                    topics: ['workflow-engine', 'fault-tolerance', 'reliability'],
+                    updated: 'Active'
+                },
+                {
+                    name: 'apache/dubbo',
+                    url: 'https://github.com/apache/dubbo',
+                    description: 'Apache Dubbo is a high-performance, Java-based open source RPC and microservices governance framework with triple protocol.',
+                    stars: 40500,
+                    language: 'Java',
+                    topics: ['rpc', 'microservices', 'high-throughput'],
+                    updated: 'Active'
+                },
+                {
+                    name: 'envoyproxy/envoy',
+                    url: 'https://github.com/envoyproxy/envoy',
+                    description: 'Cloud-native high-performance edge/middle/service proxy designed for large modern service-oriented architectures.',
+                    stars: 30900,
+                    language: 'C++',
+                    topics: ['service-mesh', 'networking', 'cloud-native'],
+                    updated: 'Active'
+                }
+            ]
+        },
+        ai: {
+            title: 'AI & Agentic Frameworks',
+            query: 'topic:ai-agents+stars:>3000',
+            presets: [
+                {
+                    name: 'crewAIInc/crewAI',
+                    url: 'https://github.com/crewAIInc/crewAI',
+                    description: 'Framework for orchestrating role-playing, autonomous AI agents. Empower agents to collaborate and execute complex multi-step tasks.',
+                    stars: 28400,
+                    language: 'Python',
+                    topics: ['ai-agents', 'autonomous', 'multi-agent'],
+                    updated: 'Active'
+                },
+                {
+                    name: 'microsoft/autogen',
+                    url: 'https://github.com/microsoft/autogen',
+                    description: 'A programming framework for agentic AI. Build multi-agent conversational systems that collaborate to automate complex workflows.',
+                    stars: 43200,
+                    language: 'Python',
+                    topics: ['multi-agent', 'agentic-ai', 'orchestration'],
+                    updated: 'Active'
+                },
+                {
+                    name: 'langchain-ai/langchain',
+                    url: 'https://github.com/langchain-ai/langchain',
+                    description: 'Context-aware reasoning framework for building LLM applications with stateful agents, memory, and semantic tools.',
+                    stars: 104000,
+                    language: 'Python',
+                    topics: ['llm', 'retrieval-augmented-generation', 'agents'],
+                    updated: 'Active'
+                },
+                {
+                    name: 'infiniflow/ragflow',
+                    url: 'https://github.com/infiniflow/ragflow',
+                    description: 'RAGFlow is an open-source RAG engine based on deep document understanding, providing grounded knowledge retrieval for LLM systems.',
+                    stars: 33500,
+                    language: 'Python',
+                    topics: ['rag', 'deep-learning', 'vector-search'],
+                    updated: 'Active'
+                }
+            ]
+        }
+    }
+};
+
+/**
+ * Retrieve cached radar data
+ * @returns {Object} Map of channelKey -> items
+ */
+function getCachedRadar() {
+    try {
+        const item = JSON.parse(localStorage.getItem(TECH_RADAR_CONFIG.cacheKey));
+        if (item && item.ts && (Date.now() - item.ts < TECH_RADAR_CONFIG.cacheTTL)) {
+            return item.channels || {};
+        }
+    } catch (_) {}
+    return {};
+}
+
+/**
+ * Save cached radar data
+ * @param {Object} channels - Map of channelKey -> items
+ */
+function saveCachedRadar(channels) {
+    try {
+        localStorage.setItem(TECH_RADAR_CONFIG.cacheKey, JSON.stringify({
+            ts: Date.now(),
+            channels
+        }));
+    } catch (_) {}
+}
+
+/**
+ * Fetch repositories for a Tech Radar channel
+ * @param {string} channelKey - 'spring' | 'cloud' | 'ai'
+ * @returns {Promise<Array>} List of repository objects
+ */
+async function fetchRadarChannel(channelKey) {
+    const channel = TECH_RADAR_CONFIG.channels[channelKey];
+    if (!channel) return [];
+
+    const cached = getCachedRadar();
+    if (cached[channelKey] && cached[channelKey].length) {
+        return cached[channelKey];
+    }
+
+    try {
+        const res = await fetch(`https://api.github.com/search/repositories?q=${channel.query}&sort=stars&order=desc&per_page=4`);
+        if (!res.ok) throw new Error(`GitHub search HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data.items && data.items.length) {
+            const items = data.items.map(repo => ({
+                name: repo.full_name,
+                url: repo.html_url,
+                description: repo.description || 'No description provided.',
+                stars: repo.stargazers_count,
+                language: repo.language || 'Code',
+                topics: repo.topics ? repo.topics.slice(0, 4) : [],
+                updated: new Date(repo.pushed_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+            }));
+
+            cached[channelKey] = items;
+            saveCachedRadar(cached);
+            return items;
+        }
+    } catch (err) {
+        logger.warn(`Tech Radar [${channelKey}] fetch failed (using fallback presets):`, err);
+    }
+
+    return channel.presets;
+}
+
+/**
+ * Render Tech Radar repository cards
+ * @param {Array} items - List of repo items
+ */
+function renderRadarCards(items) {
+    const feed = document.getElementById('radarFeed');
+    if (!feed) return;
+
+    if (!items || !items.length) {
+        feed.innerHTML = '<div class="radar-empty">No telemetry items in this channel.</div>';
+        return;
+    }
+
+    feed.innerHTML = items.map((repo, idx) => `
+        <article class="radar-card" style="animation-delay: ${idx * 0.06}s">
+            <div class="radar-card-header">
+                <a href="${repo.url}" target="_blank" rel="noopener noreferrer" class="radar-repo-title">
+                    <span class="material-symbols-sharp radar-card-icon">terminal</span>
+                    <span class="radar-repo-name">${repo.name}</span>
+                    <span class="radar-external-icon">↗</span>
+                </a>
+                <span class="radar-stars" title="${repo.stars.toLocaleString()} stargazers">
+                    <span class="star-glyph">★</span> ${(repo.stars >= 1000 ? (repo.stars / 1000).toFixed(1) + 'k' : repo.stars)}
+                </span>
+            </div>
+            <p class="radar-card-desc">${repo.description}</p>
+            <div class="radar-card-footer">
+                <div class="radar-topics">
+                    ${repo.topics.map(t => `<span class="radar-topic-tag">${t}</span>`).join('')}
+                </div>
+                <div class="radar-meta-item">
+                    <span class="radar-lang-dot"></span>
+                    <span class="radar-lang-text">${repo.language}</span>
+                </div>
+            </div>
+        </article>
+    `).join('');
+}
+
+/**
+ * Initialize Tech Radar channel buttons and initial load
+ */
+async function initTechRadar() {
+    const feed = document.getElementById('radarFeed');
+    const channelButtons = document.querySelectorAll('.radar-channel-btn');
+    if (!feed || !channelButtons.length) return;
+
+    let activeChannel = 'spring';
+
+    async function loadChannel(channelKey) {
+        channelButtons.forEach(btn => {
+            const isActive = btn.getAttribute('data-channel') === channelKey;
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        feed.innerHTML = '<div class="radar-loading"><span class="radar-prompt">></span> Fetching telemetry…</div>';
+        const items = await fetchRadarChannel(channelKey);
+        renderRadarCards(items);
+    }
+
+    channelButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const channel = btn.getAttribute('data-channel');
+            if (channel && channel !== activeChannel) {
+                activeChannel = channel;
+                loadChannel(channel);
+            }
+        });
+    });
+
+    // Initial load
+    loadChannel(activeChannel);
+    logger.log('📡 Tech Radar initialized');
 }
 
 // Initialize when DOM is ready

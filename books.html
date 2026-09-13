@@ -94,175 +94,218 @@
 
     <!-- Main Landmark -->
     <main id="main-content">
-        <!-- Book Trivia Section -->
-        <section class="trivia-section">
+        <!-- Minimal Page Header -->
+        <section class="page-header">
             <div class="container">
-                <h2 class="section-title">Test Your Literary Knowledge</h2>2>
-            
-            <div class="trivia-container" id="triviaContainer">
-                <!-- Start Screen -->
-                <div class="trivia-start" id="triviaStart">
-                    <p class="trivia-description">Test your knowledge of books and literature! Answer 10 multiple-choice questions and see how well you know the literary world.</p>
-                    <button class="trivia-btn-primary" id="startTriviaBtn">
-                        <span class="material-symbols-sharp">quiz</span>
-                        <span>Start Quiz</span>
-                    </button>
-                </div>
+                <h1 class="page-title">Librī</h1>
+                <p class="page-subtitle">Personal book catalogue, reading telemetry & interactive literary trivia</p>
+            </div>
+        </section>
 
-                <!-- Quiz Screen -->
-                <div class="trivia-quiz hidden" id="triviaQuiz">
-                    <div class="trivia-header">
-                        <div class="trivia-progress">
-                            <span>Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span></span>
+        <!-- Stacked Dual-Card Hub -->
+        <section class="books-hub-section">
+            <div class="container books-hub-container">
+                <!-- Card 1: Book Quiz -->
+                <article class="books-hub-card" id="cardQuiz" data-card="quiz">
+                    <header class="hub-card-header" id="headerQuiz" role="button" tabindex="0" aria-expanded="false" aria-controls="contentQuiz" aria-label="Toggle Book Quiz card">
+                        <div class="hub-card-header-left">
+                            <span class="hub-card-badge">[ TRIVIA ENGINE ]</span>
+                            <h2 class="hub-card-title">
+                                <span class="material-symbols-sharp hub-card-icon">quiz</span>
+                                Book Quiz
+                            </h2>
+                            <p class="hub-card-summary">Challenge your literary memory with 10 randomized classic and contemporary trivia questions.</p>
                         </div>
-                        <div class="trivia-score">
-                            Score: <span id="triviaScore">0</span>
+                        <div class="hub-card-header-right">
+                            <span class="hub-card-action">
+                                <span class="action-text">Launch Quiz</span>
+                                <span class="material-symbols-sharp chevron-icon">keyboard_arrow_down</span>
+                            </span>
+                        </div>
+                    </header>
+
+                    <div class="hub-card-body" id="contentQuiz" style="display: none;">
+                        <div class="trivia-container" id="triviaContainer">
+                            <!-- Start Screen -->
+                            <div class="trivia-start" id="triviaStart">
+                                <p class="trivia-description">Test your knowledge of books and literature! Answer 10 multiple-choice questions and see how well you know the literary world.</p>
+                                <button class="trivia-btn-primary" id="startTriviaBtn">
+                                    <span class="material-symbols-sharp">quiz</span>
+                                    <span>Start Quiz</span>
+                                </button>
+                            </div>
+
+                            <!-- Quiz Screen -->
+                            <div class="trivia-quiz hidden" id="triviaQuiz">
+                                <div class="trivia-header">
+                                    <div class="trivia-progress">
+                                        <span>Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span></span>
+                                    </div>
+                                    <div class="trivia-score">
+                                        Score: <span id="triviaScore">0</span>
+                                    </div>
+                                </div>
+
+                                <div class="trivia-question-card">
+                                    <p class="trivia-difficulty" id="triviaDifficulty">Medium</p>
+                                    <h3 class="trivia-question" id="triviaQuestion">Loading question...</h3>
+                                    
+                                    <div class="trivia-answers" id="triviaAnswers">
+                                        <!-- Answer buttons inserted here -->
+                                    </div>
+
+                                    <div class="trivia-feedback hidden" id="triviaFeedback">
+                                        <p class="feedback-text" id="feedbackText"></p>
+                                        <button class="trivia-btn-secondary" id="nextQuestionBtn">Next Question</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Results Screen -->
+                            <div class="trivia-results hidden" id="triviaResults">
+                                <h3 class="results-title">Quiz Complete!</h3>
+                                <div class="results-score">
+                                    <span class="score-value" id="finalScore">0</span>
+                                    <span class="score-total">/ <span id="totalScore">10</span></span>
+                                </div>
+                                <p class="results-message" id="resultsMessage">Great job!</p>
+                                <div class="results-actions">
+                                    <button class="trivia-btn-primary" id="playAgainBtn">
+                                        <span class="material-symbols-sharp">refresh</span>
+                                        <span>Play Again</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
+                </article>
 
-                    <div class="trivia-question-card">
-                        <p class="trivia-difficulty" id="triviaDifficulty">Medium</p>
-                        <h3 class="trivia-question" id="triviaQuestion">Loading question...</h3>
-                        
-                        <div class="trivia-answers" id="triviaAnswers">
-                            <!-- Answer buttons will be inserted here -->
+                <!-- Card 2: Library (Librī) -->
+                <article class="books-hub-card" id="cardLibrary" data-card="library">
+                    <header class="hub-card-header" id="headerLibrary" role="button" tabindex="0" aria-expanded="false" aria-controls="contentLibrary" aria-label="Toggle Library Catalogue card">
+                        <div class="hub-card-header-left">
+                            <span class="hub-card-badge">[ CURATED VAULT ]</span>
+                            <h2 class="hub-card-title">
+                                <span class="material-symbols-sharp hub-card-icon">menu_book</span>
+                                Library Catalogue
+                            </h2>
+                            <p class="hub-card-summary">Browse curated book archive with live category filters, reading telemetry, and Open Library volume dossiers.</p>
+                        </div>
+                        <div class="hub-card-header-right">
+                            <span class="hub-card-action">
+                                <span class="action-text">Explore Vault</span>
+                                <span class="material-symbols-sharp chevron-icon">keyboard_arrow_down</span>
+                            </span>
+                        </div>
+                    </header>
+
+                    <div class="hub-card-body" id="contentLibrary" style="display: none;">
+                        <!-- Reading Stats & Philosophy Balance -->
+                        <div class="card-stats-wrapper">
+                            <div class="stats-grid stats-grid-4">
+                                <div class="stat-card">
+                                    <h3 class="stat-number" id="statBooksRead">0</h3>
+                                    <p class="stat-label">Books Read</p>
+                                </div>
+                                <div class="stat-card">
+                                    <h3 class="stat-number" id="statPagesRead">0</h3>
+                                    <p class="stat-label">Pages Turned</p>
+                                </div>
+                                <div class="stat-card">
+                                    <h3 class="stat-number" id="statReading">0</h3>
+                                    <p class="stat-label">Currently Reading</p>
+                                </div>
+                                <div class="stat-card">
+                                    <h3 class="stat-number" id="statAvgRating">0.0</h3>
+                                    <p class="stat-label">Average Rating</p>
+                                </div>
+                            </div>
+
+                            <!-- Aggregate Reading Distribution Bar -->
+                            <div class="reading-balance-container" id="readingBalanceContainer">
+                                <div class="reading-balance-header">
+                                    <span class="reading-balance-title">Collection Philosophy Balance</span>
+                                    <span class="reading-balance-summary" id="readingBalanceSummary">Analyzing collection…</span>
+                                </div>
+                                <div class="reading-balance-bar" id="readingBalanceBar" aria-label="Reading category distribution"></div>
+                                <div class="reading-balance-legend" id="readingBalanceLegend"></div>
+                            </div>
                         </div>
 
-                        <div class="trivia-feedback hidden" id="triviaFeedback">
-                            <p class="feedback-text" id="feedbackText"></p>
-                            <button class="trivia-btn-secondary" id="nextQuestionBtn">Next Question</button>
+                        <!-- Search and Controls -->
+                        <div class="card-controls-wrapper">
+                            <div class="search-box">
+                                <input type="text" id="bookSearch" placeholder="Search books by title or author..." aria-label="Search books">
+                                <span class="search-icon">🔍</span>
+                            </div>
+                            <div class="view-toggle">
+                                <button class="view-btn active" data-view="grid" aria-label="Grid view">⊞</button>
+                                <button class="view-btn" data-view="list" aria-label="List view">☰</button>
+                            </div>
+                        </div>
+
+                        <!-- Book Categories Filter -->
+                        <div class="book-filters">
+                            <h3 class="filter-heading">Category</h3>
+                            <div class="filter-buttons">
+                                <button class="filter-btn active" data-filter="all">All Books</button>
+                                <button class="filter-btn" data-filter="tech">Technology</button>
+                                <button class="filter-btn" data-filter="fiction">Fiction</button>
+                                <button class="filter-btn" data-filter="business">Business</button>
+                                <button class="filter-btn" data-filter="personal">Personal Development</button>
+                                <button class="filter-btn" data-filter="philosophy">Philosophy</button>
+                            </div>
+                        </div>
+
+                        <!-- Status Filter -->
+                        <div class="status-filters">
+                            <h3 class="filter-heading">Status</h3>
+                            <div class="filter-buttons">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="finished">Finished</button>
+                                <button class="filter-btn" data-filter="currently-reading">Currently Reading</button>
+                                <button class="filter-btn" data-filter="want-to-read">Want to Read</button>
+                            </div>
+                        </div>
+
+                        <!-- Books Grid -->
+                        <div class="books-grid" id="booksGrid">
+                            <!-- Skeleton loaders -->
+                            <div class="skeleton-card">
+                                <div class="skeleton-cover"></div>
+                                <div class="skeleton-title"></div>
+                                <div class="skeleton-author"></div>
+                                <div class="skeleton-text"></div>
+                                <div class="skeleton-text short"></div>
+                            </div>
+                            <div class="skeleton-card">
+                                <div class="skeleton-cover"></div>
+                                <div class="skeleton-title"></div>
+                                <div class="skeleton-author"></div>
+                                <div class="skeleton-text"></div>
+                                <div class="skeleton-text short"></div>
+                            </div>
+                            <div class="skeleton-card">
+                                <div class="skeleton-cover"></div>
+                                <div class="skeleton-title"></div>
+                                <div class="skeleton-author"></div>
+                                <div class="skeleton-text"></div>
+                                <div class="skeleton-text short"></div>
+                            </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Results Screen -->
-                <div class="trivia-results hidden" id="triviaResults">
-                    <h3 class="results-title">Quiz Complete!</h3>
-                    <div class="results-score">
-                        <span class="score-value" id="finalScore">0</span>
-                        <span class="score-total">/ <span id="totalScore">10</span></span>
-                    </div>
-                    <p class="results-message" id="resultsMessage">Great job!</p>
-                    <div class="results-actions">
-                        <button class="trivia-btn-primary" id="playAgainBtn">
-                            <span class="material-symbols-sharp">refresh</span>
-                            <span>Play Again</span>
-                        </button>
-                    </div>
-                </div>
+                </article>
             </div>
-        </div>
-    </section>
-
-        <!-- Page Header -->
-    <section class="page-header">
-        <div class="container">
-            <h1>Librī</h1>
-            <p>Books I've read and recommend</p>
-        </div>
-    </section>
-
-    <!-- Reading Stats -->
-    <section class="reading-stats">
-        <div class="container">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <h3 class="stat-number">0</h3>
-                    <p class="stat-label">Books Read This Year</p>
-                </div>
-                <div class="stat-card">
-                    <h3 class="stat-number">0</h3>
-                    <p class="stat-label">Currently Reading</p>
-                </div>
-                <div class="stat-card">
-                    <h3 class="stat-number">0</h3>
-                    <p class="stat-label">Want to Read</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Search and Controls -->
-    <section class="book-controls">
-        <div class="container">
-            <div class="controls-wrapper">
-                <div class="search-box">
-                    <input type="text" id="bookSearch" placeholder="Search books by title or author..." aria-label="Search books">
-                    <span class="search-icon">🔍</span>
-                </div>
-                <div class="view-toggle">
-                    <button class="view-btn active" data-view="grid" aria-label="Grid view">⊞</button>
-                    <button class="view-btn" data-view="list" aria-label="List view">☰</button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Book Categories Filter -->
-    <section class="book-filters">
-        <div class="container">
-            <h3 class="filter-heading">Category</h3>
-            <div class="filter-buttons">
-                <button class="filter-btn active" data-filter="all">All Books</button>
-                <button class="filter-btn" data-filter="tech">Technology</button>
-                <button class="filter-btn" data-filter="fiction">Fiction</button>
-                <button class="filter-btn" data-filter="business">Business</button>
-                <button class="filter-btn" data-filter="personal">Personal Development</button>
-                <button class="filter-btn" data-filter="philosophy">Philosophy</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Status Filter -->
-    <section class="status-filters">
-        <div class="container">
-            <h3 class="filter-heading">Status</h3>
-            <div class="filter-buttons">
-                <button class="filter-btn active" data-filter="all">All</button>
-                <button class="filter-btn" data-filter="finished">Finished</button>
-                <button class="filter-btn" data-filter="currently-reading">Currently Reading</button>
-                <button class="filter-btn" data-filter="want-to-read">Want to Read</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Books Grid -->
-    <section class="books-section">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">My Books</h2>
-                <button class="toggle-books-btn" id="toggleBooksBtn" aria-label="Toggle books library" aria-expanded="false">
-                    <span class="toggle-text">Show Library</span>
-                    <span class="material-symbols-sharp">expand_more</span>
-                </button>
-            </div>
-            <div class="books-grid is-hidden" id="booksGrid">
-                <!-- Skeleton loaders -->
-                <div class="skeleton-card">
-                    <div class="skeleton-cover"></div>
-                    <div class="skeleton-title"></div>
-                    <div class="skeleton-author"></div>
-                    <div class="skeleton-text"></div>
-                    <div class="skeleton-text short"></div>
-                </div>
-                <div class="skeleton-card">
-                    <div class="skeleton-cover"></div>
-                    <div class="skeleton-title"></div>
-                    <div class="skeleton-author"></div>
-                    <div class="skeleton-text"></div>
-                    <div class="skeleton-text short"></div>
-                </div>
-                <div class="skeleton-card">
-                    <div class="skeleton-cover"></div>
-                    <div class="skeleton-title"></div>
-                    <div class="skeleton-author"></div>
-                    <div class="skeleton-text"></div>
-                    <div class="skeleton-text short"></div>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
     </main>
+
+    <!-- Interactive Book Dossier Modal -->
+    <div class="book-modal-backdrop" id="bookModalBackdrop" style="display: none;" aria-hidden="true">
+        <div class="book-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalBookTitle">
+            <button class="book-modal-close" id="bookModalClose" aria-label="Close dossier">✕</button>
+            <div class="book-modal-content" id="bookModalContent"></div>
+        </div>
+    </div>
 
     <!-- Animated Footer -->
     <footer class="footer animated-footer">
@@ -314,7 +357,7 @@
         </div>
         <div class="hud-panel" id="hudPanel">
             <div class="hud-panel-header">
-                <span>Telemetry Status</span>
+                <span>Atmospheric Telemetry</span>
                 <span id="hudStatusDot" style="color: #22c55e;">● LIVE</span>
             </div>
             <div class="hud-panel-grid">
@@ -323,17 +366,40 @@
                     <span class="hud-stat-val" id="weather-apparent">—</span>
                 </div>
                 <div class="hud-stat-row">
+                    <span class="hud-stat-label">Pressure:</span>
+                    <span class="hud-stat-val" id="weather-pressure">—</span>
+                </div>
+                <div class="hud-stat-row">
                     <span class="hud-stat-label">Humidity:</span>
                     <span class="hud-stat-val" id="weather-humidity">—</span>
+                </div>
+                <div class="hud-stat-row">
+                    <span class="hud-stat-label">UV Index:</span>
+                    <span class="hud-stat-val" id="weather-uv">—</span>
                 </div>
                 <div class="hud-stat-row">
                     <span class="hud-stat-label">Wind Velocity:</span>
                     <span class="hud-stat-val" id="weather-wind">—</span>
                 </div>
                 <div class="hud-stat-row">
-                    <span class="hud-stat-label">Lunar Cycle:</span>
+                    <span class="hud-stat-label">Air Quality:</span>
+                    <span class="hud-stat-val" id="weather-aqi">—</span>
+                </div>
+                <div class="hud-stat-row">
+                    <span class="hud-stat-label">Solar Window:</span>
+                    <span class="hud-stat-val" id="weather-solar">—</span>
+                </div>
+                <div class="hud-stat-row">
+                    <span class="hud-stat-label">Lunar Phase:</span>
                     <span class="hud-stat-val" id="weather-lunar-age">—</span>
                 </div>
+            </div>
+            <div class="hud-trend-section" id="hudTrendSection" style="display:none;">
+                <div class="hud-trend-header">
+                    <span class="hud-trend-title">12H Temperature Trend</span>
+                    <span class="hud-trend-range" id="weather-trend-range">—</span>
+                </div>
+                <div class="hud-sparkline-wrapper" id="hudSparkline"></div>
             </div>
         </div>
     </aside>
@@ -349,6 +415,5 @@
     <script src="js/books.js"></script>
     <script src="js/physics.js"></script>
     <script src="js/ambient.js"></script>
-    <script src="js/command-palette.js"></script>
 </body>
 </html>

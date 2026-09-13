@@ -18,6 +18,9 @@ function generateStarRating(rating) {
     return starsHTML;
 }
 
+// In-memory cache of currently enriched books
+let currentBooksCache = [];
+
 /**
  * Generate Book Card HTML
  * @param {Object} book - Book data object
@@ -28,50 +31,62 @@ function generateBookCard(book) {
     const statusLabel = STATUS_LABELS[book.status] || book.status;
     const favoriteIcon = book.favorite ? ' ★' : '';
     
-    // Use Open Library cover if ISBN is available, otherwise use manual cover or placeholder
+    // Cover
     let coverHTML;
-    if (book.isbn && !book.cover) {
+    if (book.cover) {
+        coverHTML = `<img src="${book.cover}" alt="${book.title} cover" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'cover-placeholder\\'>📖</div>'">`;
+    } else if (book.isbn) {
         const coverUrl = getOpenLibraryCover(book.isbn, 'L');
-        coverHTML = `<img src="${coverUrl}" alt="${book.title} cover" onerror="this.parentElement.innerHTML='<div class=\\'cover-placeholder\\'>📖</div>'">`;
-    } else if (book.cover) {
-        coverHTML = `<img src="${book.cover}" alt="${book.title} cover" onerror="this.parentElement.innerHTML='<div class=\\'cover-placeholder\\'>📖</div>'">`;
+        coverHTML = `<img src="${coverUrl}" alt="${book.title} cover" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'cover-placeholder\\'>📖</div>'">`;
     } else {
         coverHTML = `<div class="cover-placeholder">📖</div>`;
     }
     
-    // Add page count if available from Open Library
-    const pageInfo = book.openLibraryData?.numberOfPages 
-        ? `<span class="book-pages">${book.openLibraryData.numberOfPages} pages</span>`
+    // Page count & publish year
+    const pageInfo = book.pages 
+        ? `<span class="book-pages">${book.pages} pp.</span>`
+        : '';
+    const pubInfo = book.publishYear
+        ? `<span class="book-pub-year">Pub. ${book.publishYear}</span>`
         : '';
     
-    // Add link to Open Library if ISBN is available
-    const openLibraryLink = book.isbn 
-        ? `<a href="https://openlibrary.org/isbn/${book.isbn}" target="_blank" rel="noopener noreferrer" class="book-link">View on Open Library →</a>`
+    // Subject tag pills
+    const subjectsHTML = (book.subjects && book.subjects.length)
+        ? `<div class="book-subjects">${book.subjects.slice(0, 3).map(s => `<span class="subject-pill">${s}</span>`).join('')}</div>`
         : '';
-    
+
     return `
-        <article class="book-item" data-category="${book.category}" data-status="${book.status}" data-year="${book.year}">
-            <div class="book-cover">
+        <article class="book-item" data-category="${book.category}" data-status="${book.status}" data-year="${book.year}" data-id="${book.id}">
+            <div class="book-cover" onclick="openBookDossier(${book.id})" title="Click to view dossier">
                 ${coverHTML}
             </div>
             <div class="book-info">
-                <h3 class="book-title">${book.title}${favoriteIcon}</h3>
+                <div class="book-title-row">
+                    <h3 class="book-title" onclick="openBookDossier(${book.id})" title="Click to view dossier">${book.title}${favoriteIcon}</h3>
+                    <span class="book-category-pill">${categoryLabel}</span>
+                </div>
                 <p class="book-author">by ${book.author}</p>
                 ${book.rating > 0 ? `
                 <div class="book-rating">
                     ${generateStarRating(book.rating)}
                 </div>
                 ` : ''}
+                ${subjectsHTML}
                 ${book.review ? `
                 <p class="book-review">${book.review}</p>
                 ` : ''}
                 <div class="book-meta">
-                    <span class="book-category">${categoryLabel}</span>
                     <span class="book-status">${statusLabel}</span>
                     ${book.month ? `<span class="book-date">${book.month} ${book.year}</span>` : `<span class="book-date">${book.year}</span>`}
                     ${pageInfo}
+                    ${pubInfo}
                 </div>
-                ${openLibraryLink}
+                <div class="book-card-actions">
+                    <button type="button" class="btn-dossier" onclick="openBookDossier(${book.id})" aria-label="Open Dossier for ${book.title}">
+                        <span>View Dossier</span> →
+                    </button>
+                    ${book.isbn ? `<a href="https://openlibrary.org/isbn/${book.isbn}" target="_blank" rel="noopener noreferrer" class="book-link" title="Open Library Catalog">Open Library ↗</a>` : ''}
+                </div>
             </div>
         </article>
     `;
@@ -79,7 +94,7 @@ function generateBookCard(book) {
 
 /**
  * Render All Books
- * Generates and displays all books from BOOKS_DATA with Open Library integration
+ * Generates and displays all books from BOOKS_DATA with Open Library batch enrichment
  */
 async function renderBooks() {
     const booksGrid = document.querySelector('.books-grid');
@@ -90,10 +105,9 @@ async function renderBooks() {
     }
     
     try {
-        // Enrich books with Open Library data (only if needed)
-        const enrichedBooks = await Promise.all(
-            BOOKS_DATA.map(book => enrichBookWithOpenLibrary(book))
-        );
+        // Enrich books with Open Library batch caching engine
+        const enrichedBooks = await enrichBooksBatch(BOOKS_DATA);
+        currentBooksCache = enrichedBooks;
         
         // Clear skeleton loaders
         booksGrid.innerHTML = '';
@@ -103,7 +117,13 @@ async function renderBooks() {
             booksGrid.innerHTML += generateBookCard(book);
         });
         
-        logger.log(`✅ Rendered ${enrichedBooks.length} books with Open Library integration`);
+        // Update reading statistics with enriched page counts
+        updateReadingStats(enrichedBooks);
+        
+        // Render aggregate category balance distribution
+        renderReadingBalance(enrichedBooks);
+        
+        logger.log(`✅ Rendered ${enrichedBooks.length} books with enriched metadata`);
         
         // Initialize scroll animations after rendering
         initBookScrollAnimations();
@@ -183,50 +203,206 @@ function applyFilters() {
 
 /**
  * Update Reading Statistics
- * Calculates and displays reading stats from BOOKS_DATA with animated counting
+ * Calculates and displays reading stats from books data with animated counting
  */
-function updateReadingStats() {
-    const statCards = document.querySelectorAll('.stat-card .stat-number');
-    
-    if (!statCards.length) {
-        return;
-    }
-    
-    // Calculate stats from data
-    const finishedBooks = BOOKS_DATA.filter(book => book.status === 'finished' && book.year === new Date().getFullYear());
-    const currentlyReading = BOOKS_DATA.filter(book => book.status === 'currently-reading');
-    const wantToRead = BOOKS_DATA.filter(book => book.status === 'want-to-read');
-    
-    // Animate counting for each stat (using shared animateCount from utils.js)
-    animateCount(statCards[0], finishedBooks.length);
-    animateCount(statCards[1], currentlyReading.length);
-    animateCount(statCards[2], wantToRead.length);
-    
-    logger.log('📊 Reading stats updated:', {
+function updateReadingStats(books = (currentBooksCache.length ? currentBooksCache : BOOKS_DATA)) {
+    const finishedBooks = books.filter(book => book.status === 'finished');
+    const currentlyReading = books.filter(book => book.status === 'currently-reading');
+    const ratedBooks = books.filter(book => book.rating > 0);
+
+    const totalPages = finishedBooks.reduce((sum, b) => sum + (b.pages || 0), 0);
+    const avgRating = ratedBooks.length 
+        ? (ratedBooks.reduce((sum, b) => sum + b.rating, 0) / ratedBooks.length).toFixed(1)
+        : '0.0';
+
+    const booksReadEl = document.getElementById('statBooksRead');
+    const pagesReadEl = document.getElementById('statPagesRead');
+    const readingEl = document.getElementById('statReading');
+    const avgRatingEl = document.getElementById('statAvgRating');
+
+    if (booksReadEl) animateCount(booksReadEl, finishedBooks.length);
+    if (pagesReadEl) animateCount(pagesReadEl, totalPages);
+    if (readingEl) animateCount(readingEl, currentlyReading.length);
+    if (avgRatingEl) avgRatingEl.textContent = `${avgRating} ★`;
+
+    logger.log('📊 Reading analytics updated:', {
         finished: finishedBooks.length,
+        totalPages,
         reading: currentlyReading.length,
-        wantToRead: wantToRead.length
+        avgRating
     });
 }
 
-// Note: animateCount is now imported from utils.js
+/**
+ * Render Aggregate Category Balance Distribution
+ * Visualizes the philosophical and thematic proportions of the catalog
+ */
+function renderReadingBalance(books = (currentBooksCache.length ? currentBooksCache : BOOKS_DATA)) {
+    const barEl = document.getElementById('readingBalanceBar');
+    const legendEl = document.getElementById('readingBalanceLegend');
+    const summaryEl = document.getElementById('readingBalanceSummary');
+    if (!barEl || !legendEl) return;
+
+    const counts = {};
+    const total = books.length;
+    if (!total) return;
+
+    books.forEach(b => {
+        counts[b.category] = (counts[b.category] || 0) + 1;
+    });
+
+    const categoryShades = {
+        philosophy: 'var(--text-dark)',
+        tech: 'rgba(120, 120, 120, 0.85)',
+        business: 'rgba(150, 150, 150, 0.65)',
+        personal: 'rgba(180, 180, 180, 0.50)',
+        fiction: 'rgba(210, 210, 210, 0.35)',
+        other: 'rgba(100, 100, 100, 0.20)'
+    };
+
+    let barHTML = '';
+    let legendHTML = '';
+    const sortedCategories = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+
+    sortedCategories.forEach(cat => {
+        const count = counts[cat];
+        const pct = Math.round((count / total) * 100);
+        const label = CATEGORY_LABELS[cat] || cat;
+        const color = categoryShades[cat] || 'rgba(128,128,128,0.5)';
+
+        barHTML += `<div class="balance-segment" style="width: ${pct}%; background-color: ${color};" title="${label}: ${count} (${pct}%)"></div>`;
+        legendHTML += `
+            <div class="balance-legend-item">
+                <span class="balance-legend-dot" style="background-color: ${color};"></span>
+                <span class="balance-legend-name">${label}</span>
+                <span class="balance-legend-pct">${pct}%</span>
+            </div>
+        `;
+    });
+
+    barEl.innerHTML = barHTML;
+    legendEl.innerHTML = legendHTML;
+
+    if (summaryEl && sortedCategories.length) {
+        const topCategory = CATEGORY_LABELS[sortedCategories[0]] || sortedCategories[0];
+        const topPct = Math.round((counts[sortedCategories[0]] / total) * 100);
+        summaryEl.textContent = `${topCategory} dominant (${topPct}% of catalog)`;
+    }
+}
 
 /**
- * Calculate Average Rating
- * Gets the average rating of finished books
+ * Open Interactive Book Dossier Modal
+ * @param {number} bookId - Unique book identifier
  */
-function calculateAverageRating() {
-    const ratedBooks = BOOKS_DATA.filter(book => book.rating > 0);
-    
-    if (ratedBooks.length === 0) {
-        return 0;
+function openBookDossier(bookId) {
+    const book = currentBooksCache.find(b => b.id === bookId) || BOOKS_DATA.find(b => b.id === bookId);
+    if (!book) return;
+
+    const backdrop = document.getElementById('bookModalBackdrop');
+    const content = document.getElementById('bookModalContent');
+    if (!backdrop || !content) return;
+
+    const categoryLabel = CATEGORY_LABELS[book.category] || book.category;
+    const statusLabel = STATUS_LABELS[book.status] || book.status;
+    const coverUrl = book.cover || (book.isbn ? getOpenLibraryCover(book.isbn, 'L') : '');
+
+    content.innerHTML = `
+        <div class="dossier-layout">
+            <div class="dossier-cover-col">
+                ${coverUrl ? `<img src="${coverUrl}" alt="${book.title} cover" class="dossier-cover-img" loading="lazy">` : `<div class="cover-placeholder">📖</div>`}
+            </div>
+            <div class="dossier-info-col">
+                <div class="dossier-header">
+                    <span class="dossier-badge">${categoryLabel}</span>
+                    <span class="dossier-badge status">${statusLabel}</span>
+                </div>
+                <h2 class="dossier-title" id="modalBookTitle">${book.title}</h2>
+                <p class="dossier-author">by <strong>${book.author}</strong> ${book.publishYear ? `· First published in ${book.publishYear}` : ''}</p>
+                
+                ${book.rating > 0 ? `<div class="dossier-rating">${generateStarRating(book.rating)}</div>` : ''}
+
+                ${book.subjects && book.subjects.length ? `
+                <div class="dossier-tags">
+                    ${book.subjects.map(s => `<span class="subject-pill">${s}</span>`).join('')}
+                </div>` : ''}
+
+                <div class="dossier-metrics">
+                    <div class="dossier-metric">
+                        <span class="dossier-metric-val">${book.pages ? `${book.pages} pp.` : '—'}</span>
+                        <span class="dossier-metric-label">Volume</span>
+                    </div>
+                    <div class="dossier-metric">
+                        <span class="dossier-metric-val">${book.year || '—'}</span>
+                        <span class="dossier-metric-label">Encounter Year</span>
+                    </div>
+                    ${book.isbn ? `
+                    <div class="dossier-metric">
+                        <span class="dossier-metric-val">${book.isbn}</span>
+                        <span class="dossier-metric-label">ISBN Catalog</span>
+                    </div>` : ''}
+                </div>
+
+                ${book.synopsis ? `
+                <div class="dossier-synopsis">
+                    <h4>Open Library Record & Excerpt</h4>
+                    <p>${book.synopsis}</p>
+                </div>` : ''}
+
+                ${book.review ? `
+                <div class="dossier-review">
+                    <h4>Perusal Notes</h4>
+                    <p>${book.review}</p>
+                </div>` : ''}
+
+                <div class="dossier-footer">
+                    ${book.isbn ? `<a href="https://openlibrary.org/isbn/${book.isbn}" target="_blank" rel="noopener noreferrer" class="btn-dossier-link">View Full Record on Open Library ↗</a>` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+
+    backdrop.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+/**
+ * Close Book Dossier Modal
+ */
+function closeBookDossier() {
+    const backdrop = document.getElementById('bookModalBackdrop');
+    if (backdrop) {
+        backdrop.style.display = 'none';
+        document.body.style.overflow = '';
     }
-    
-    const totalRating = ratedBooks.reduce((sum, book) => sum + book.rating, 0);
-    const averageRating = (totalRating / ratedBooks.length).toFixed(1);
-    
-    logger.log(`⭐ Average rating: ${averageRating} (from ${ratedBooks.length} books)`);
-    return averageRating;
+}
+
+/**
+ * Initialize Book Dossier Modal Event Listeners
+ */
+function initBookDossierModal() {
+    const backdrop = document.getElementById('bookModalBackdrop');
+    const closeBtn = document.getElementById('bookModalClose');
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            closeBookDossier();
+        });
+    }
+
+    if (backdrop) {
+        backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) {
+                closeBookDossier();
+            }
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeBookDossier();
+        }
+    });
 }
 
 /**
@@ -236,20 +412,14 @@ function calculateAverageRating() {
 document.addEventListener('DOMContentLoaded', () => {
     logger.log('📚 Initializing Books page...');
     
-    // Render books from data
+    // Render books from data with batch enrichment
     renderBooks();
     
-    // Update statistics
-    updateReadingStats();
-    
-    // Calculate average rating
-    calculateAverageRating();
+    // Initialize dossier modal listeners
+    initBookDossierModal();
     
     // Initialize filtering
     initBooksFilter();
-    
-    // Initialize reading progress bar
-    initReadingProgress();
     
     // Initialize search functionality
     initSearch();
@@ -257,36 +427,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize view toggle
     initViewToggle();
     
-    // Initialize books library toggle
-    initBooksToggle();
+    // Initialize books 2-card accordion hub
+    initBooksHubAccordion();
     
     // Initialize trivia quiz
     initTrivia();
     
     logger.log('✅ Books page initialized!');
 });
-
-/**
- * Initialize Reading Progress Bar
- * Shows scroll progress at the top of the page
- */
-function initReadingProgress() {
-    const progressBar = document.getElementById('readingProgress');
-    
-    if (!progressBar) return;
-    
-    // Throttled scroll handler for better performance
-    const updateProgress = throttle(() => {
-        const windowHeight = window.innerHeight;
-        const documentHeight = document.documentElement.scrollHeight - windowHeight;
-        const scrolled = window.scrollY;
-        const progress = (scrolled / documentHeight) * 100;
-        
-        progressBar.style.width = `${Math.min(progress, 100)}%`;
-    }, 16); // ~60fps
-    
-    window.addEventListener('scroll', updateProgress, { passive: true });
-}
 
 /**
  * Initialize Search Functionality
@@ -406,44 +554,94 @@ let currentQuestionIndex = 0;
 let triviaScore = 0;
 
 /**
- * Initialize Books Toggle
- * Collapse/expand books library similar to Artes gallery
+ * Initialize Books Hub Accordion
+ * Manages the stacked dual-card interactive hub (Book Quiz and Library Catalogue)
  */
-function initBooksToggle() {
-    const toggleBtn = document.getElementById('toggleBooksBtn');
-    const booksGrid = document.getElementById('booksGrid');
-    
-    if (!toggleBtn || !booksGrid) {
-        logger.log('Books toggle elements not found');
+function initBooksHubAccordion() {
+    const cardQuiz = document.getElementById('cardQuiz');
+    const cardLibrary = document.getElementById('cardLibrary');
+    const headerQuiz = document.getElementById('headerQuiz');
+    const headerLibrary = document.getElementById('headerLibrary');
+    const contentQuiz = document.getElementById('contentQuiz');
+    const contentLibrary = document.getElementById('contentLibrary');
+
+    if (!cardQuiz || !cardLibrary || !headerQuiz || !headerLibrary || !contentQuiz || !contentLibrary) {
+        logger.log('Books hub accordion elements not found');
         return;
     }
-    
-    toggleBtn.addEventListener('click', () => {
-        const isHidden = booksGrid.classList.contains('is-hidden') || booksGrid.style.display === 'none';
-        
-        if (!isHidden) {
-            // Collapse
-            booksGrid.classList.add('is-hidden');
-            booksGrid.style.display = 'none';
-            toggleBtn.querySelector('.toggle-text').textContent = 'Show Library';
-            toggleBtn.classList.remove('expanded');
-            toggleBtn.setAttribute('aria-expanded', 'false');
+
+    function setCardState(card, header, content, shouldOpen) {
+        const actionText = header.querySelector('.action-text');
+        if (shouldOpen) {
+            card.classList.add('is-open');
+            header.setAttribute('aria-expanded', 'true');
+            content.style.display = 'block';
+            if (actionText) {
+                actionText.textContent = card.id === 'cardQuiz' ? 'Close Quiz' : 'Close Vault';
+            }
+            if (card.id === 'cardLibrary') {
+                // Ensure rendered book cards are revealed
+                const bookItems = content.querySelectorAll('.book-item:not(.hidden)');
+                bookItems.forEach((item, idx) => {
+                    setTimeout(() => item.classList.add('visible'), idx * 25);
+                });
+            }
         } else {
-            // Expand
-            booksGrid.classList.remove('is-hidden');
-            booksGrid.style.display = 'grid';
-            toggleBtn.querySelector('.toggle-text').textContent = 'Hide Library';
-            toggleBtn.classList.add('expanded');
-            toggleBtn.setAttribute('aria-expanded', 'true');
-            
-            // Smooth scroll to library after expanding
+            card.classList.remove('is-open');
+            header.setAttribute('aria-expanded', 'false');
+            content.style.display = 'none';
+            if (actionText) {
+                actionText.textContent = card.id === 'cardQuiz' ? 'Launch Quiz' : 'Explore Vault';
+            }
+        }
+    }
+
+    function toggleCard(targetCard, targetHeader, targetContent, otherCard, otherHeader, otherContent) {
+        const isOpen = targetCard.classList.contains('is-open');
+        if (isOpen) {
+            setCardState(targetCard, targetHeader, targetContent, false);
+        } else {
+            setCardState(otherCard, otherHeader, otherContent, false);
+            setCardState(targetCard, targetHeader, targetContent, true);
             setTimeout(() => {
-                booksGrid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }, 100);
+                targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 80);
+        }
+    }
+
+    headerQuiz.addEventListener('click', () => {
+        toggleCard(cardQuiz, headerQuiz, contentQuiz, cardLibrary, headerLibrary, contentLibrary);
+    });
+
+    headerQuiz.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard(cardQuiz, headerQuiz, contentQuiz, cardLibrary, headerLibrary, contentLibrary);
         }
     });
-    
-    logger.log('📚 Books toggle initialized');
+
+    headerLibrary.addEventListener('click', () => {
+        toggleCard(cardLibrary, headerLibrary, contentLibrary, cardQuiz, headerQuiz, contentQuiz);
+    });
+
+    headerLibrary.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard(cardLibrary, headerLibrary, contentLibrary, cardQuiz, headerQuiz, contentQuiz);
+        }
+    });
+
+    // Check URL hash for direct links (e.g. books.html#quiz or books.html#library)
+    const hash = window.location.hash.toLowerCase();
+    if (hash === '#quiz' || hash === '#trivia') {
+        setCardState(cardQuiz, headerQuiz, contentQuiz, true);
+        setCardState(cardLibrary, headerLibrary, contentLibrary, false);
+    } else if (hash === '#library' || hash === '#books' || hash === '#catalog') {
+        setCardState(cardLibrary, headerLibrary, contentLibrary, true);
+        setCardState(cardQuiz, headerQuiz, contentQuiz, false);
+    }
+
+    logger.log('🗂️ Books 2-card accordion hub initialized');
 }
 
 /**

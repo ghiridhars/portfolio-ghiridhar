@@ -240,11 +240,13 @@
     border: 2px solid var(--border-color);
     border-radius: 0;
     padding: var(--spacing-lg);
-    transition: none;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .project-card:hover {
     border-color: var(--text-dark);
+    transform: translateY(-3px);
+    box-shadow: 4px 4px 0 var(--border-color);
 }
 
 .project-header {
@@ -485,4 +487,264 @@
     .stat-number {
         font-size: 2rem;
     }
+}
+
+/* ========================================
+   ECOSYSTEM PULSE // TECH RADAR
+   ======================================== */
+
+.tech-radar-section {
+    padding: var(--spacing-xl) 0;
+    background-color: var(--bg-white);
+}
+
+.tech-radar-card {
+    border: 2px solid var(--border-color);
+    background-color: var(--bg-white);
+    padding: var(--spacing-lg);
+    box-shadow: 4px 4px 0px var(--border-color);
+}
+
+.radar-header {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+}
+
+.radar-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.radar-prompt {
+    font-family: var(--font-mono, monospace);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--text-dark);
+}
+
+.radar-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dark);
+    margin: 0;
+    font-family: var(--font-mono, monospace);
+}
+
+.radar-live-badge {
+    margin-left: auto;
+    font-size: 0.65rem;
+    font-family: var(--font-mono, monospace);
+    font-weight: 700;
+    color: #22c55e;
+    letter-spacing: 0.08em;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-gray);
+}
+
+.radar-subtitle {
+    margin: 0.4rem 0 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.radar-channels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: var(--spacing-lg);
+}
+
+.radar-channel-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-white);
+    color: var(--text-dark);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.radar-channel-btn .channel-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--border-color);
+    transition: background-color 0.15s ease;
+}
+
+.radar-channel-btn:hover {
+    border-color: var(--text-dark);
+}
+
+.radar-channel-btn.active {
+    background: var(--text-dark);
+    color: var(--bg-white);
+    border-color: var(--text-dark);
+}
+
+.radar-channel-btn.active .channel-dot {
+    background-color: #22c55e;
+}
+
+.radar-feed {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-md);
+}
+
+@media (max-width: 768px) {
+    .radar-feed {
+        grid-template-columns: 1fr;
+    }
+}
+
+.radar-card {
+    border: 1px solid var(--border-color);
+    padding: 1rem;
+    background-color: var(--bg-gray);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.65rem;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    animation: radarCardFade 0.25s ease-out backwards;
+}
+
+@keyframes radarCardFade {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.radar-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 4px 4px 0 var(--border-color);
+    border-color: var(--text-dark);
+}
+
+.radar-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.radar-repo-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    color: var(--text-dark);
+    font-weight: 700;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.85rem;
+    transition: color 0.15s ease;
+}
+
+.radar-repo-title:hover {
+    text-decoration: underline;
+}
+
+.radar-card-icon {
+    font-size: 1rem;
+    opacity: 0.75;
+}
+
+.radar-external-icon {
+    font-size: 0.75rem;
+    opacity: 0.6;
+}
+
+.radar-stars {
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: var(--font-mono, monospace);
+    color: var(--text-dark);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-white);
+}
+
+.star-glyph {
+    color: #f59e0b;
+}
+
+.radar-card-desc {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--text-dark);
+    opacity: 0.85;
+}
+
+.radar-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.radar-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.radar-topic-tag {
+    font-size: 0.65rem;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--border-color);
+    font-family: var(--font-mono, monospace);
+    background: var(--bg-white);
+    color: var(--text-dark);
+}
+
+.radar-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.7rem;
+    font-family: var(--font-mono, monospace);
+    color: var(--text-muted);
+}
+
+.radar-lang-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--text-dark);
+}
+
+.radar-loading,
+.radar-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 2rem 1rem;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.85rem;
+    color: var(--text-muted);
 }

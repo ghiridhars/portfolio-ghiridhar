@@ -188,6 +188,41 @@
         </div>
     </section>
 
+    <!-- Ecosystem Pulse / Tech Radar Section -->
+    <section class="tech-radar-section">
+        <div class="container">
+            <div class="tech-radar-card">
+                <div class="radar-header">
+                    <div class="radar-title-group">
+                        <span class="radar-prompt">></span>
+                        <h2 class="radar-title">ECOSYSTEM_PULSE // TECH RADAR</h2>
+                        <span class="radar-live-badge" id="radarStatusDot">● 24H SYNC</span>
+                    </div>
+                    <p class="radar-subtitle">Curated open-source intelligence across backend systems, distributed architectures, and agentic workflows.</p>
+                </div>
+
+                <div class="radar-channels" role="tablist" aria-label="Tech radar topic channels">
+                    <button type="button" class="radar-channel-btn active" data-channel="spring" role="tab" aria-selected="true">
+                        <span class="channel-dot"></span>
+                        <span>Java & Spring Ecosystem</span>
+                    </button>
+                    <button type="button" class="radar-channel-btn" data-channel="cloud" role="tab" aria-selected="false">
+                        <span class="channel-dot"></span>
+                        <span>Cloud & Distributed Systems</span>
+                    </button>
+                    <button type="button" class="radar-channel-btn" data-channel="ai" role="tab" aria-selected="false">
+                        <span class="channel-dot"></span>
+                        <span>AI & Agentic Frameworks</span>
+                    </button>
+                </div>
+
+                <div class="radar-feed" id="radarFeed" aria-live="polite">
+                    <div class="radar-loading">Loading telemetry feed…</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Coding Projects -->
     <section class="projects-section">
         <div class="container">
@@ -312,7 +347,7 @@
         </div>
         <div class="hud-panel" id="hudPanel">
             <div class="hud-panel-header">
-                <span>Telemetry Status</span>
+                <span>Atmospheric Telemetry</span>
                 <span id="hudStatusDot" style="color: #22c55e;">● LIVE</span>
             </div>
             <div class="hud-panel-grid">
@@ -321,17 +356,40 @@
                     <span class="hud-stat-val" id="weather-apparent">—</span>
                 </div>
                 <div class="hud-stat-row">
+                    <span class="hud-stat-label">Pressure:</span>
+                    <span class="hud-stat-val" id="weather-pressure">—</span>
+                </div>
+                <div class="hud-stat-row">
                     <span class="hud-stat-label">Humidity:</span>
                     <span class="hud-stat-val" id="weather-humidity">—</span>
+                </div>
+                <div class="hud-stat-row">
+                    <span class="hud-stat-label">UV Index:</span>
+                    <span class="hud-stat-val" id="weather-uv">—</span>
                 </div>
                 <div class="hud-stat-row">
                     <span class="hud-stat-label">Wind Velocity:</span>
                     <span class="hud-stat-val" id="weather-wind">—</span>
                 </div>
                 <div class="hud-stat-row">
-                    <span class="hud-stat-label">Lunar Cycle:</span>
+                    <span class="hud-stat-label">Air Quality:</span>
+                    <span class="hud-stat-val" id="weather-aqi">—</span>
+                </div>
+                <div class="hud-stat-row">
+                    <span class="hud-stat-label">Solar Window:</span>
+                    <span class="hud-stat-val" id="weather-solar">—</span>
+                </div>
+                <div class="hud-stat-row">
+                    <span class="hud-stat-label">Lunar Phase:</span>
                     <span class="hud-stat-val" id="weather-lunar-age">—</span>
                 </div>
+            </div>
+            <div class="hud-trend-section" id="hudTrendSection" style="display:none;">
+                <div class="hud-trend-header">
+                    <span class="hud-trend-title">12H Temperature Trend</span>
+                    <span class="hud-trend-range" id="weather-trend-range">—</span>
+                </div>
+                <div class="hud-sparkline-wrapper" id="hudSparkline"></div>
             </div>
         </div>
     </aside>
@@ -345,6 +403,5 @@
     <script src="js/github.js"></script>
     <script src="js/physics.js"></script>
     <script src="js/ambient.js"></script>
-    <script src="js/command-palette.js"></script>
 </body>
 </html>

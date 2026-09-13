@@ -166,6 +166,13 @@
     border-radius: 0;
     position: relative;
     text-align: center;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stoic-quote-card:hover {
+    border-color: var(--text-dark);
+    transform: translateY(-3px);
+    box-shadow: 4px 4px 0 var(--border-color);
 }
 
 .stoic-quote-text {
@@ -289,8 +296,11 @@
     .hero-title {
         font-size: 1.75rem;
     }
+}
 
-/* ─── NASA APOD Section ──────────────────────────────────────────────────── */
+/* ========================================
+   NASA APOD SECTION
+   ======================================== */
 
 .apod-section {
     padding: var(--spacing-2xl) 0;
@@ -303,6 +313,13 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.apod-card:hover {
+    border-color: var(--text-dark);
+    transform: translateY(-3px);
+    box-shadow: 4px 4px 0 var(--border-color);
 }
 
 .apod-media {
