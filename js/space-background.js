@@ -260,16 +260,10 @@
     }
 
     function updateColors() {
-        theme = document.documentElement.getAttribute('data-theme') || 'dark';
-        if (theme === 'dark') {
-            starColor = '#ffffff';
-            lineColor = '#ffffff';
-            hudBgColor = 'rgba(10, 10, 10, 0.75)';
-        } else {
-            starColor = '#111111';
-            lineColor = '#222222';
-            hudBgColor = 'rgba(255, 255, 255, 0.85)';
-        }
+        // Option 4: Permanent Dark Cosmos - celestial bodies and vectors are always luminous white
+        starColor = '#ffffff';
+        lineColor = '#ffffff';
+        hudBgColor = 'rgba(10, 10, 10, 0.75)';
     }
 
     function initStars() {

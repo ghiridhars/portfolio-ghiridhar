@@ -677,7 +677,7 @@ class PhysicsWorld {
 
     attachCardTilt(root = document) {
         if (!root) return;
-        const selector = '.portfolio-item, .card, .stoic-quote-card, .apod-card, .books-hub-card, .book-item, .stat-card, .project-card, .radar-card, .info-item';
+        const selector = '.portfolio-item, .card, .stoic-quote-card, .apod-card, .book-item, .project-card, .radar-card, .info-item';
         const cards = root.querySelectorAll ? root.querySelectorAll(selector) : [];
         cards.forEach(card => {
             this.addTilt(card, {
@@ -810,7 +810,7 @@ function initPhysics() {
 
     // Automatically observe dynamic card insertions (e.g. books library catalog, tech radar feed)
     if (typeof MutationObserver !== 'undefined' && document.body) {
-        const cardSelector = '.portfolio-item, .card, .stoic-quote-card, .apod-card, .books-hub-card, .book-item, .stat-card, .project-card, .radar-card, .info-item';
+        const cardSelector = '.portfolio-item, .card, .stoic-quote-card, .apod-card, .book-item, .project-card, .radar-card, .info-item';
         const cardObserver = new MutationObserver((mutations) => {
             let hasNewCards = false;
             for (const m of mutations) {

@@ -12,10 +12,11 @@
     font-size: 2rem;
     margin-bottom: var(--spacing-xs);
     font-weight: 600;
+    color: var(--text-cosmos);
 }
 
 .page-header p {
-    color: var(--text-dark);
+    color: var(--text-cosmos-muted);
     font-size: 1.05rem;
 }
 

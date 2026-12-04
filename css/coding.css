@@ -79,8 +79,7 @@
 
 .calendar-subtitle {
     text-align: center;
-    color: var(--text-dark);
-    opacity: 0.7;
+    color: var(--text-cosmos-muted);
     margin-bottom: var(--spacing-lg);
     font-size: 0.875rem;
 }
@@ -175,8 +174,7 @@
 
 .legend-label {
     font-size: 0.75rem;
-    color: var(--text-dark);
-    opacity: 0.7;
+    color: var(--text-cosmos-muted);
     margin: 0 0.25rem;
 }
 

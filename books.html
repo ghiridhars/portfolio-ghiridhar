@@ -98,14 +98,128 @@
         <section class="page-header">
             <div class="container">
                 <h1 class="page-title">Librī</h1>
-                <p class="page-subtitle">Personal book catalogue, reading telemetry & interactive literary trivia</p>
+                <p class="page-subtitle">Reading desk, book ledger &amp; literary trivia</p>
             </div>
         </section>
 
-        <!-- Stacked Dual-Card Hub -->
+        <!-- Minimal 2D Brutalist Reading Desk & Unified Ledger -->
+        <section class="libri-workspace-section" id="libriWorkspace" aria-label="Reading desk and book ledger">
+            <div class="container libri-container">
+                <!-- Compact Telemetry Strip -->
+                <div class="libri-telemetry-bar">
+                    <div class="telemetry-stats">
+                        <span class="telemetry-stat"><strong id="statBooksRead">0</strong> READ</span>
+                        <span class="telemetry-sep" aria-hidden="true">·</span>
+                        <span class="telemetry-stat"><strong id="statPagesRead">0</strong> PAGES</span>
+                        <span class="telemetry-sep" aria-hidden="true">·</span>
+                        <span class="telemetry-stat"><strong id="statReading">0</strong> READING</span>
+                        <span class="telemetry-sep" aria-hidden="true">·</span>
+                        <span class="telemetry-stat"><strong id="statAvgRating">0.0★</strong> AVG</span>
+                    </div>
+                    <span class="telemetry-sync" id="readingSyncStatus">[ LOCAL ARCHIVE ]</span>
+                </div>
+
+                <!-- 2-Column Split: Sticky E-Ink Frame + Unified Ledger -->
+                <div class="libri-split-grid">
+                    <!-- Left: Sticky 2D E-Ink Reader Frame -->
+                    <aside class="eink-frame" id="einkFrame" aria-label="Active book preview">
+                        <div class="eink-status-bar">
+                            <span class="eink-device-label">XTEINK // LIBRĪ</span>
+                            <span class="eink-status-pill" id="einkStatusPill">● READING</span>
+                        </div>
+                        <div class="eink-screen" id="einkScreen">
+                            <div class="eink-cover-box" id="einkCoverBox" role="button" tabindex="0" aria-label="Open book dossier">
+                                <img id="einkCoverImg" src="" alt="" hidden>
+                                <div class="eink-no-cover" id="einkCoverBlank" aria-hidden="true">
+                                    <span class="eink-blank-title" id="einkBlankTitle"></span>
+                                    <span class="eink-blank-author" id="einkBlankAuthor"></span>
+                                </div>
+                            </div>
+                            <p class="eink-when" id="einkWhen">now — in hand</p>
+                            <h2 class="eink-title" id="einkTitle">Loading…</h2>
+                            <p class="eink-byline" id="einkByline"></p>
+                            <div class="eink-progress-block" id="einkProgBlock" hidden>
+                                <div class="eink-ascii-row">
+                                    <span class="eink-ascii-bar" id="einkAsciiBar">[░░░░░░░░░░░░]</span>
+                                    <span class="eink-prog-pct" id="einkProgPct">0%</span>
+                                </div>
+                                <div class="eink-prog-track" aria-hidden="true">
+                                    <span class="eink-prog-fill" id="einkProgFill" style="width: 0%"></span>
+                                </div>
+                                <p class="eink-prog-pages" id="einkProgPages"></p>
+                            </div>
+                            <p class="eink-rating" id="einkRating" hidden></p>
+                            <p class="eink-note" id="einkNote" hidden></p>
+                            <div class="eink-actions">
+                                <button type="button" class="btn-dossier" id="einkDossierBtn" hidden>
+                                    OPEN DOSSIER →
+                                </button>
+                                <a class="eink-ext-link" id="einkOpenLibLink" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                                    OPEN LIBRARY ↗
+                                </a>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Right: Unified Brutalist Book Ledger -->
+                    <div class="libri-ledger-col">
+                        <div class="ledger-controls">
+                            <div class="ledger-search-row">
+                                <div class="search-box">
+                                    <input type="text" id="bookSearch" placeholder="> filter title, author, subject..." aria-label="Search books">
+                                </div>
+                                <span class="ledger-count" id="ledgerResultCount">00 / 00</span>
+                            </div>
+                            <div class="ledger-filter-bar">
+                                <div class="status-filters" role="group" aria-label="Filter by status">
+                                    <button class="filter-btn active" data-filter="all">All</button>
+                                    <button class="filter-btn" data-filter="currently-reading">Reading</button>
+                                    <button class="filter-btn" data-filter="finished">Finished</button>
+                                    <button class="filter-btn" data-filter="want-to-read">Queue</button>
+                                </div>
+                                <div class="book-filters" role="group" aria-label="Filter by category">
+                                    <button class="filter-btn active" data-filter="all">All</button>
+                                    <button class="filter-btn" data-filter="tech">Tech</button>
+                                    <button class="filter-btn" data-filter="fiction">Fiction</button>
+                                    <button class="filter-btn" data-filter="philosophy">Philosophy</button>
+                                    <button class="filter-btn" data-filter="business">Business</button>
+                                    <button class="filter-btn" data-filter="personal">Personal</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ledger-table" role="region" aria-label="Book catalogue ledger">
+                            <div class="ledger-head-row" aria-hidden="true">
+                                <span>#</span>
+                                <span>VOLUME / AUTHOR</span>
+                                <span class="ledger-col-tag">TAG</span>
+                                <span class="ledger-col-right">STATUS</span>
+                            </div>
+                            <div class="ledger-rows" id="booksLedger">
+                                <div class="ledger-loading">Loading archive…</div>
+                            </div>
+                            <div class="ledger-empty hidden" id="ledgerEmpty">
+                                <span>// 0 matching volumes</span>
+                                <button type="button" class="ledger-reset-btn" id="ledgerResetBtn">RESET FILTERS</button>
+                            </div>
+                        </div>
+
+                        <div class="reading-balance-container" id="readingBalanceContainer">
+                            <div class="reading-balance-header">
+                                <span class="reading-balance-title">Collection Balance</span>
+                                <span class="reading-balance-summary" id="readingBalanceSummary">Analyzing collection…</span>
+                            </div>
+                            <div class="reading-balance-bar" id="readingBalanceBar" aria-label="Reading category distribution"></div>
+                            <div class="reading-balance-legend" id="readingBalanceLegend"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Collapsible Book Quiz Drawer -->
         <section class="books-hub-section">
             <div class="container books-hub-container">
-                <!-- Card 1: Book Quiz -->
                 <article class="books-hub-card" id="cardQuiz" data-card="quiz">
                     <header class="hub-card-header" id="headerQuiz" role="button" tabindex="0" aria-expanded="false" aria-controls="contentQuiz" aria-label="Toggle Book Quiz card">
                         <div class="hub-card-header-left">
@@ -175,122 +289,6 @@
                                         <span>Play Again</span>
                                     </button>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- Card 2: Library (Librī) -->
-                <article class="books-hub-card" id="cardLibrary" data-card="library">
-                    <header class="hub-card-header" id="headerLibrary" role="button" tabindex="0" aria-expanded="false" aria-controls="contentLibrary" aria-label="Toggle Library Catalogue card">
-                        <div class="hub-card-header-left">
-                            <span class="hub-card-badge">[ CURATED VAULT ]</span>
-                            <h2 class="hub-card-title">
-                                <span class="material-symbols-sharp hub-card-icon">menu_book</span>
-                                Library Catalogue
-                            </h2>
-                            <p class="hub-card-summary">Browse curated book archive with live category filters, reading telemetry, and Open Library volume dossiers.</p>
-                        </div>
-                        <div class="hub-card-header-right">
-                            <span class="hub-card-action">
-                                <span class="action-text">Explore Vault</span>
-                                <span class="material-symbols-sharp chevron-icon">keyboard_arrow_down</span>
-                            </span>
-                        </div>
-                    </header>
-
-                    <div class="hub-card-body" id="contentLibrary" style="display: none;">
-                        <!-- Reading Stats & Philosophy Balance -->
-                        <div class="card-stats-wrapper">
-                            <div class="stats-grid stats-grid-4">
-                                <div class="stat-card">
-                                    <h3 class="stat-number" id="statBooksRead">0</h3>
-                                    <p class="stat-label">Books Read</p>
-                                </div>
-                                <div class="stat-card">
-                                    <h3 class="stat-number" id="statPagesRead">0</h3>
-                                    <p class="stat-label">Pages Turned</p>
-                                </div>
-                                <div class="stat-card">
-                                    <h3 class="stat-number" id="statReading">0</h3>
-                                    <p class="stat-label">Currently Reading</p>
-                                </div>
-                                <div class="stat-card">
-                                    <h3 class="stat-number" id="statAvgRating">0.0</h3>
-                                    <p class="stat-label">Average Rating</p>
-                                </div>
-                            </div>
-
-                            <!-- Aggregate Reading Distribution Bar -->
-                            <div class="reading-balance-container" id="readingBalanceContainer">
-                                <div class="reading-balance-header">
-                                    <span class="reading-balance-title">Collection Philosophy Balance</span>
-                                    <span class="reading-balance-summary" id="readingBalanceSummary">Analyzing collection…</span>
-                                </div>
-                                <div class="reading-balance-bar" id="readingBalanceBar" aria-label="Reading category distribution"></div>
-                                <div class="reading-balance-legend" id="readingBalanceLegend"></div>
-                            </div>
-                        </div>
-
-                        <!-- Search and Controls -->
-                        <div class="card-controls-wrapper">
-                            <div class="search-box">
-                                <input type="text" id="bookSearch" placeholder="Search books by title or author..." aria-label="Search books">
-                                <span class="search-icon">🔍</span>
-                            </div>
-                            <div class="view-toggle">
-                                <button class="view-btn active" data-view="grid" aria-label="Grid view">⊞</button>
-                                <button class="view-btn" data-view="list" aria-label="List view">☰</button>
-                            </div>
-                        </div>
-
-                        <!-- Book Categories Filter -->
-                        <div class="book-filters">
-                            <h3 class="filter-heading">Category</h3>
-                            <div class="filter-buttons">
-                                <button class="filter-btn active" data-filter="all">All Books</button>
-                                <button class="filter-btn" data-filter="tech">Technology</button>
-                                <button class="filter-btn" data-filter="fiction">Fiction</button>
-                                <button class="filter-btn" data-filter="business">Business</button>
-                                <button class="filter-btn" data-filter="personal">Personal Development</button>
-                                <button class="filter-btn" data-filter="philosophy">Philosophy</button>
-                            </div>
-                        </div>
-
-                        <!-- Status Filter -->
-                        <div class="status-filters">
-                            <h3 class="filter-heading">Status</h3>
-                            <div class="filter-buttons">
-                                <button class="filter-btn active" data-filter="all">All</button>
-                                <button class="filter-btn" data-filter="finished">Finished</button>
-                                <button class="filter-btn" data-filter="currently-reading">Currently Reading</button>
-                                <button class="filter-btn" data-filter="want-to-read">Want to Read</button>
-                            </div>
-                        </div>
-
-                        <!-- Books Grid -->
-                        <div class="books-grid" id="booksGrid">
-                            <!-- Skeleton loaders -->
-                            <div class="skeleton-card">
-                                <div class="skeleton-cover"></div>
-                                <div class="skeleton-title"></div>
-                                <div class="skeleton-author"></div>
-                                <div class="skeleton-text"></div>
-                                <div class="skeleton-text short"></div>
-                            </div>
-                            <div class="skeleton-card">
-                                <div class="skeleton-cover"></div>
-                                <div class="skeleton-title"></div>
-                                <div class="skeleton-author"></div>
-                                <div class="skeleton-text"></div>
-                                <div class="skeleton-text short"></div>
-                            </div>
-                            <div class="skeleton-card">
-                                <div class="skeleton-cover"></div>
-                                <div class="skeleton-title"></div>
-                                <div class="skeleton-author"></div>
-                                <div class="skeleton-text"></div>
-                                <div class="skeleton-text short"></div>
                             </div>
                         </div>
                     </div>

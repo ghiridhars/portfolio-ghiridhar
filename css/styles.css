@@ -13,22 +13,24 @@
 
 /* CSS Custom Properties for easy theming */
 :root {
-    /* Light Theme: Plain White background with Black text */
+    /* Light Theme: Permanent Dark Cosmos with Floating White Paper Panels */
     --primary-color: #000000;        /* Black */
     --primary-dark: #000000;         /* Black */
     --primary-light: #000000;        /* Black */
     --secondary-color: #000000;      /* Black */
     --accent-color: #000000;         /* Black */
     
-    --text-dark: #000000;            /* Black text */
-    --text-light: #000000;           /* Black text */
-    --text-muted: #000000;           /* Black text */
+    --text-dark: #000000;            /* Black text inside white cards & panels */
+    --text-light: #2d2d2d;           /* Secondary text inside cards */
+    --text-muted: #555555;           /* Muted text inside cards */
+    --text-cosmos: #ffffff;          /* Luminous white text floating on dark cosmos */
+    --text-cosmos-muted: rgba(255, 255, 255, 0.82);
     
-    --bg-light: #ffffff;             /* White background */
-    --bg-white: #ffffff;             /* White background */
-    --bg-hover: #f5f5f5;             /* Light grey hover */
+    --bg-light: #ffffff;             /* White panel background */
+    --bg-white: #ffffff;             /* White panel background */
+    --bg-hover: #f5f5f5;             /* Light grey hover inside panels */
     
-    --border-color: #000000;         /* Black border */
+    --border-color: #000000;         /* Black border on white panels */
     --border-dark: #000000;          /* Black border */
     
     --success-color: #000000;
@@ -37,8 +39,8 @@
     /* Background variations */
     --bg-gray: #f5f5f5;
     
-    /* Shadows */
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    /* Shadows - enhanced depth for floating white panels in cosmos */
+    --shadow-lg: 0 20px 40px -6px rgba(0, 0, 0, 0.75);
     
     /* Minimal spacing */
     --spacing-xs: 0.5rem;
@@ -67,22 +69,24 @@
 
 /* Dark Theme Variables */
 [data-theme="dark"] {
-    /* Dark Theme: Plain Black background with White text */
+    /* Dark Theme: Permanent Dark Cosmos with Stealth Black Panels */
     --primary-color: #ffffff;        /* White */
     --primary-dark: #ffffff;         /* White */
     --primary-light: #ffffff;        /* White */
     --secondary-color: #ffffff;      /* White */
     --accent-color: #ffffff;         /* White */
     
-    --text-dark: #ffffff;            /* White text */
-    --text-light: #ffffff;           /* White text */
-    --text-muted: #ffffff;           /* White text */
+    --text-dark: #ffffff;            /* White text inside black cards */
+    --text-light: #ffffff;           /* White text inside cards */
+    --text-muted: rgba(255, 255, 255, 0.7); /* Muted text */
+    --text-cosmos: #ffffff;          /* Luminous white text floating on dark cosmos */
+    --text-cosmos-muted: rgba(255, 255, 255, 0.82);
     
-    --bg-light: #000000;             /* Black background */
-    --bg-white: #000000;             /* Black background */
+    --bg-light: #000000;             /* Black panel background */
+    --bg-white: #000000;             /* Black panel background */
     --bg-hover: #1a1a1a;             /* Dark grey hover */
     
-    --border-color: #ffffff;         /* White border */
+    --border-color: #ffffff;         /* White border on cards */
     --border-dark: #ffffff;          /* White border */
     
     --success-color: #ffffff;
@@ -139,8 +143,8 @@ body {
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.7;
-    color: var(--text-dark);
-    background-color: var(--bg-white);
+    color: var(--text-cosmos);
+    background-color: #000000;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-weight: 400;
@@ -185,6 +189,7 @@ body {
     z-index: -1;
     pointer-events: none;
     overflow: hidden;
+    background-color: #000000;
 }
 
 #space-background canvas,
@@ -231,6 +236,7 @@ body {
 .solid-bg,
 .card,
 .book-item,
+.books-hub-card,
 .portfolio-item,
 .stat-card,
 .stoic-quote-card,
@@ -248,6 +254,7 @@ body {
 .calendar-grid,
 .repo-card,
 .project-card,
+.radar-card,
 .trivia-start,
 .trivia-quiz,
 .trivia-results,
@@ -320,12 +327,12 @@ img {
     font-size: clamp(1.4rem, 2.8vw + 0.4rem, 1.875rem);
     text-align: left;
     margin-bottom: var(--spacing-xl);
-    color: var(--text-dark);
+    color: var(--text-cosmos);
     font-weight: 600;
 }
 
 .highlight {
-    color: var(--text-dark);
+    color: var(--text-cosmos);
 }
 
 /* ========================================
@@ -1190,8 +1197,8 @@ img {
    ======================================== */
 
 .page-header {
-    background-color: var(--bg-white);
-    color: var(--text-dark);
+    background-color: transparent !important;
+    color: var(--text-cosmos);
     padding: var(--spacing-2xl) 0;
     text-align: center;
 }
@@ -1199,12 +1206,12 @@ img {
 .page-header h1 {
     font-size: clamp(1.85rem, 4vw + 0.5rem, 2.5rem);
     margin-bottom: var(--spacing-sm);
-    color: var(--text-dark);
+    color: var(--text-cosmos);
 }
 
 .page-header p {
     font-size: 1.15rem;
-    color: var(--text-light);
+    color: var(--text-cosmos-muted);
 }
 
 /* ========================================
