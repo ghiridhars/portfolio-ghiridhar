@@ -16,8 +16,8 @@
 }
 
 [data-theme="dark"] {
-    --libri-surface: rgba(8, 8, 10, 0.84);
-    --libri-surface-alt: rgba(255, 255, 255, 0.04);
+    --libri-surface: var(--panel-bg);
+    --libri-surface-alt: var(--panel-bg-alt);
     --libri-ink: #ffffff;
     --libri-muted: rgba(255, 255, 255, 0.76);
     --libri-faint: rgba(255, 255, 255, 0.5);

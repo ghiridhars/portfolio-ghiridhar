@@ -7,7 +7,7 @@
  * Debug mode flag - set to false in production
  * Controls whether console.log statements are output
  */
-const DEBUG_MODE = true;
+const DEBUG_MODE = (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1'));
 
 /**
  * Console wrapper for development logging

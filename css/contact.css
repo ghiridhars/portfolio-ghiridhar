@@ -13,14 +13,15 @@
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: var(--spacing-xl);
+    align-items: start;
 }
 
 /* Contact Form */
 .contact-form-wrapper {
-    background-color: var(--bg-white);
+    background-color: var(--panel-bg);
     padding: var(--spacing-xl);
     border-radius: 0;
-    border: 2px solid var(--border-color);
+    border: 1px solid var(--panel-border);
 }
 
 .contact-form-wrapper h2 {
@@ -41,27 +42,52 @@
 }
 
 .form-group label {
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
     margin-bottom: var(--spacing-xs);
     color: var(--text-dark);
 }
 
 .form-group input,
 .form-group textarea {
-    padding: 0.75rem;
-    border: 2px solid var(--border-color);
+    padding: 0.7rem 0.75rem;
+    border: 1px solid var(--border-color);
     border-radius: 0;
-    font-family: var(--font-sans);
-    font-size: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
     background-color: var(--bg-white);
     color: var(--text-dark);
-    transition: none;
+    transition: border-color 0.15s ease;
+}
+
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group textarea {
+    background-color: var(--panel-bg-alt);
+    border-color: rgba(255, 255, 255, 0.35);
 }
 
 .form-group input:focus,
 .form-group textarea:focus {
     outline: none;
     border-color: var(--text-dark);
+}
+
+.form-group input.input-invalid,
+.form-group textarea.input-invalid,
+[data-theme="dark"] .form-group input.input-invalid,
+[data-theme="dark"] .form-group textarea.input-invalid {
+    border-style: dashed;
+    border-color: var(--error-color);
+    box-shadow: inset 4px 0 0 var(--error-color);
+}
+
+.form-group input.input-valid,
+.form-group textarea.input-valid,
+[data-theme="dark"] .form-group input.input-valid,
+[data-theme="dark"] .form-group textarea.input-valid {
+    border-color: var(--success-color);
+    box-shadow: inset 3px 0 0 var(--success-color);
 }
 
 .form-group textarea {
@@ -74,20 +100,22 @@
     padding: var(--spacing-sm);
     border-radius: 0;
     margin-top: var(--spacing-sm);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
     display: none;
 }
 
 .form-message.success {
-    background-color: var(--bg-white);
-    color: var(--text-dark);
-    border: 2px solid var(--border-color);
+    background-color: var(--text-dark);
+    color: var(--bg-white);
+    border: 1px solid var(--border-color);
     display: block;
 }
 
 .form-message.error {
     background-color: var(--bg-white);
-    color: var(--text-dark);
-    border: 2px solid var(--border-color);
+    color: var(--error-color);
+    border: 2px dashed var(--error-color);
     display: block;
 }
 
@@ -108,9 +136,9 @@
     display: flex;
     gap: var(--spacing-md);
     padding: var(--spacing-md);
-    background-color: var(--bg-white);
+    background-color: var(--panel-bg);
     border-radius: 0;
-    border: 2px solid var(--border-color);
+    border: 1px solid var(--panel-border);
 }
 
 .info-icon {
@@ -134,17 +162,57 @@
     color: var(--text-dark);
 }
 
+.info-content {
+    min-width: 0;
+    flex: 1;
+}
+
 .info-content p {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
     color: var(--text-dark);
     margin: 0;
 }
 
+.email-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.info-email-link {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-dark);
+    text-decoration: underline;
+    word-break: break-all;
+}
+
+.copy-email-btn {
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-dark);
+    padding: 0.2rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+}
+
+.copy-email-btn:hover {
+    background-color: var(--text-dark);
+    color: var(--bg-white);
+}
+
 /* Social Links (Vertical) */
 .social-links-vertical {
-    background-color: var(--bg-white);
+    background-color: var(--panel-bg);
     padding: var(--spacing-lg);
     border-radius: 0;
-    border: 2px solid var(--border-color);
+    border: 1px solid var(--panel-border);
 }
 
 .social-links-vertical h3 {
@@ -158,6 +226,8 @@
     gap: var(--spacing-sm);
     padding: var(--spacing-sm);
     min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
     color: var(--text-dark);
     border-radius: 0;
     transition: none;

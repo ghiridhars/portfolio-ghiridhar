@@ -34,12 +34,7 @@
 /* Cards with tilt effect */
 .portfolio-item,
 .card,
-.stoic-quote-card,
-.apod-card,
-.book-item,
-.project-card,
-.radar-card,
-.info-item {
+.book-item {
     will-change: transform;
     transform-style: preserve-3d;
     transition: box-shadow 0.3s ease, border-color 0.25s ease !important;
@@ -47,12 +42,7 @@
 
 .portfolio-item:hover,
 .card:hover,
-.stoic-quote-card:hover,
-.apod-card:hover,
-.book-item:hover,
-.project-card:hover,
-.radar-card:hover,
-.info-item:hover {
+.book-item:hover {
     box-shadow: 
         0 25px 50px -12px rgba(0, 0, 0, 0.25),
         0 0 0 1px var(--border-color);
@@ -61,12 +51,7 @@
 
 [data-theme="dark"] .portfolio-item:hover,
 [data-theme="dark"] .card:hover,
-[data-theme="dark"] .stoic-quote-card:hover,
-[data-theme="dark"] .apod-card:hover,
-[data-theme="dark"] .book-item:hover,
-[data-theme="dark"] .project-card:hover,
-[data-theme="dark"] .radar-card:hover,
-[data-theme="dark"] .info-item:hover {
+[data-theme="dark"] .book-item:hover {
     box-shadow: 
         0 25px 50px -12px rgba(255, 255, 255, 0.15),
         0 0 0 1px var(--border-color);
@@ -308,12 +293,7 @@
     .btn-secondary,
     .portfolio-item,
     .card,
-    .stoic-quote-card,
-    .apod-card,
     .book-item,
-    .project-card,
-    .radar-card,
-    .info-item,
     .nav-menu a,
     .nav-logo,
     .hero-title .highlight {
@@ -331,12 +311,7 @@
 @media (hover: none) and (pointer: coarse) {
     .portfolio-item,
     .card,
-    .stoic-quote-card,
-    .apod-card,
-    .book-item,
-    .project-card,
-    .radar-card,
-    .info-item {
+    .book-item {
         transform: none !important;
     }
     

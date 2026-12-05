@@ -1015,8 +1015,56 @@ class Gallery3D {
 // ========================================
 
 let gallery3D = null;
+let threeLoadPromise = null;
 
-function initGallery3D() {
+function ensureThreeLoaded() {
+    if (typeof THREE !== 'undefined') {
+        return Promise.resolve();
+    }
+    if (threeLoadPromise) {
+        return threeLoadPromise;
+    }
+
+    threeLoadPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => {
+            threeLoadPromise = null;
+            reject(new Error('Failed to load Three.js CDN'));
+        };
+        document.head.appendChild(script);
+    });
+
+    return threeLoadPromise;
+}
+
+async function initGallery3D() {
+    const triggerBtn = document.getElementById('enter3dGalleryBtn');
+    const originalHTML = triggerBtn ? triggerBtn.innerHTML : '';
+
+    if (typeof THREE === 'undefined') {
+        if (triggerBtn) {
+            triggerBtn.disabled = true;
+            triggerBtn.innerHTML = `<span class="material-symbols-sharp">hourglass_top</span><span>Loading 3D…</span>`;
+        }
+        try {
+            await ensureThreeLoaded();
+        } catch (err) {
+            logger.error('❌ Unable to load 3D Gallery:', err);
+            if (triggerBtn) {
+                triggerBtn.disabled = false;
+                triggerBtn.innerHTML = originalHTML;
+            }
+            return;
+        }
+        if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.innerHTML = originalHTML;
+        }
+    }
+
     // Get artworks from the page - include hidden ones too
     const artworkElements = document.querySelectorAll('.portfolio-item');
     const artworks = [];

@@ -135,40 +135,17 @@ function generateAmbientHUD() {
                     <span class="hud-stat-val" id="weather-apparent">—</span>
                 </div>
                 <div class="hud-stat-row">
-                    <span class="hud-stat-label">Pressure:</span>
-                    <span class="hud-stat-val" id="weather-pressure">—</span>
-                </div>
-                <div class="hud-stat-row">
                     <span class="hud-stat-label">Humidity:</span>
                     <span class="hud-stat-val" id="weather-humidity">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">UV Index:</span>
-                    <span class="hud-stat-val" id="weather-uv">—</span>
                 </div>
                 <div class="hud-stat-row">
                     <span class="hud-stat-label">Wind Velocity:</span>
                     <span class="hud-stat-val" id="weather-wind">—</span>
                 </div>
                 <div class="hud-stat-row">
-                    <span class="hud-stat-label">Air Quality:</span>
-                    <span class="hud-stat-val" id="weather-aqi">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Solar Window:</span>
-                    <span class="hud-stat-val" id="weather-solar">—</span>
-                </div>
-                <div class="hud-stat-row">
                     <span class="hud-stat-label">Lunar Phase:</span>
                     <span class="hud-stat-val" id="weather-lunar-age">—</span>
                 </div>
-            </div>
-            <div class="hud-trend-section" id="hudTrendSection" style="display:none;">
-                <div class="hud-trend-header">
-                    <span class="hud-trend-title">12H Temperature Trend</span>
-                    <span class="hud-trend-range" id="weather-trend-range">—</span>
-                </div>
-                <div class="hud-sparkline-wrapper" id="hudSparkline"></div>
             </div>
         </div>
     </aside>
@@ -240,6 +217,13 @@ function initComponents() {
         footerPlaceholder.outerHTML = generateFooter();
         logger.log('✅ Footer component injected');
     }
+
+    // Insert Ambient Cockpit HUD
+    const hudPlaceholder = document.getElementById('hud-placeholder');
+    if (hudPlaceholder) {
+        hudPlaceholder.outerHTML = generateAmbientHUD();
+        logger.log('✅ Ambient HUD component injected');
+    }
 }
 
 /**
@@ -289,7 +273,11 @@ function initAnalytics() {
 // Auto-initialize when DOM is ready if placeholders exist
 document.addEventListener('DOMContentLoaded', () => {
     // Check if using placeholder system
-    if (document.getElementById('nav-placeholder') || document.getElementById('footer-placeholder')) {
+    if (
+        document.getElementById('nav-placeholder') ||
+        document.getElementById('footer-placeholder') ||
+        document.getElementById('hud-placeholder')
+    ) {
         initComponents();
     }
     

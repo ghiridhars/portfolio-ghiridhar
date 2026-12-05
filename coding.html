@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="My coding projects and programming portfolio">
-    <title>Coding Passtime</title>
+    <title>Coding — Ghiridhar S</title>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
@@ -109,11 +109,11 @@
                 </div>
                 <div class="stat-card">
                     <h3 class="stat-number">0</h3>
-                    <p class="stat-label">Contributions This Year</p>
+                    <p class="stat-label">Followers</p>
                 </div>
                 <div class="stat-card">
                     <h3 class="stat-number">0</h3>
-                    <p class="stat-label">Languages Used</p>
+                    <p class="stat-label">Total Stars</p>
                 </div>
             </div>
         </div>
@@ -132,12 +132,15 @@
                         <p>Loading contribution data...</p>
                     </div>
                 </div>
-                <div class="calendar-legend">
-                    <span class="legend-label">Less</span>
-                    <span class="legend-square level-0" title="No contributions"></span>
-                    <span class="legend-square level-1" title="1-2 contributions"></span>
-                    <span class="legend-square level-2" title="3+ contributions"></span>
-                    <span class="legend-label">More</span>
+                <div class="calendar-meta-row">
+                    <span class="calendar-summary" id="calendarSummary">Syncing public events…</span>
+                    <div class="calendar-legend">
+                        <span class="legend-label">Less</span>
+                        <span class="legend-square level-0" title="No contributions"></span>
+                        <span class="legend-square level-1" title="1-2 contributions"></span>
+                        <span class="legend-square level-2" title="3+ contributions"></span>
+                        <span class="legend-label">More</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -148,42 +151,28 @@
         <div class="container">
             <h2 class="section-title">Technologies I Work With</h2>
             <div class="tech-tags">
-                <span class="tech-label" data-text="Java">
-                    <span class="material-symbols-sharp">coffee</span>
-                </span>
-                <span class="tech-label" data-text="Spring Boot">
-                    <span class="material-symbols-sharp">spa</span>
-                </span>
-                <span class="tech-label" data-text="REST APIs">
-                    <span class="material-symbols-sharp">api</span>
-                </span>
-                <span class="tech-label" data-text="MySQL">
-                    <span class="material-symbols-sharp">storage</span>
-                </span>
-                <span class="tech-label" data-text="PostgreSQL">
-                    <span class="material-symbols-sharp">database</span>
-                </span>
-                <span class="tech-label" data-text="AWS">
-                    <span class="material-symbols-sharp">cloud</span>
-                </span>
-                <span class="tech-label" data-text="Docker">
-                    <span class="material-symbols-sharp">deployed_code</span>
-                </span>
-                <span class="tech-label" data-text="Git">
-                    <span class="material-symbols-sharp">account_tree</span>
-                </span>
-                <span class="tech-label" data-text="Microservices">
-                    <span class="material-symbols-sharp">hub</span>
-                </span>
-                <span class="tech-label" data-text="Hibernate">
-                    <span class="material-symbols-sharp">transform</span>
-                </span>
-                <span class="tech-label" data-text="JUnit">
-                    <span class="material-symbols-sharp">science</span>
-                </span>
-                <span class="tech-label" data-text="CI/CD">
-                    <span class="material-symbols-sharp">sync</span>
-                </span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">coffee</span><span>Java</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">spa</span><span>Spring Boot</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">api</span><span>REST APIs</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">storage</span><span>MySQL</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">database</span><span>PostgreSQL</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">cloud</span><span>AWS</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">deployed_code</span><span>Docker</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">account_tree</span><span>Git</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">hub</span><span>Microservices</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">transform</span><span>Hibernate</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">science</span><span>JUnit</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">sync</span><span>CI/CD</span></span>
+            </div>
+
+            <!-- Live GitHub Language Distribution -->
+            <div class="lang-balance-container" id="langBalanceContainer" style="display: none;">
+                <div class="lang-balance-header">
+                    <span class="lang-balance-title">GitHub Language Footprint</span>
+                    <span class="lang-balance-summary" id="langBalanceSummary">Analyzing repositories…</span>
+                </div>
+                <div class="lang-balance-bar" id="langBalanceBar" aria-label="GitHub language distribution"></div>
+                <div class="lang-balance-legend" id="langBalanceLegend"></div>
             </div>
         </div>
     </section>
@@ -236,7 +225,7 @@
                             E-Commerce Microservices Platform
                         </h3>
                         <div class="project-links">
-                            <a href="https://github.com/ghiridhars" class="icon-link" aria-label="View code" target="_blank">
+                            <a href="https://github.com/ghiridhars" class="icon-link" aria-label="View code" target="_blank" rel="noopener noreferrer">
                                 <span>Code</span>
                             </a>
                         </div>
@@ -264,7 +253,7 @@
                             Task Management REST API
                         </h3>
                         <div class="project-links">
-                            <a href="https://github.com/ghiridhars" class="icon-link" aria-label="View code" target="_blank">
+                            <a href="https://github.com/ghiridhars" class="icon-link" aria-label="View code" target="_blank" rel="noopener noreferrer">
                                 <span>Code</span>
                             </a>
                         </div>
@@ -292,107 +281,14 @@
         <div class="container">
             <h2>Want to see more?</h2>
             <p>Check out all my projects on GitHub</p>
-            <a href="https://github.com/ghiridhars" class="btn btn-primary" target="_blank">Visit My GitHub</a>
+            <a href="https://github.com/ghiridhars" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Visit My GitHub</a>
         </div>
     </section>
     </main>
 
-    <!-- Animated Footer -->
-    <footer class="footer animated-footer">
-        <div class="footer-wave">
-            <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-                <path class="wave wave-back" d="M0,60 C360,120 720,0 1080,60 C1260,90 1380,90 1440,60 L1440,120 L0,120 Z"/>
-                <path class="wave wave-mid" d="M0,80 C180,40 360,100 540,80 C720,60 900,100 1080,80 C1260,60 1380,100 1440,80 L1440,120 L0,120 Z"/>
-                <path class="wave wave-front" d="M0,90 C240,110 480,70 720,90 C960,110 1200,70 1440,90 L1440,120 L0,120 Z"/>
-            </svg>
-        </div>
-        <div class="container footer-content">
-            <div class="footer-stats">
-                <div class="stat-item">
-                    <span class="stat-value" id="footer-visitors">--</span>
-                    <span class="stat-label">Visitors</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-value" id="footer-pageviews">--</span>
-                    <span class="stat-label">Page Views</span>
-                </div>
-            </div>
-            <div class="footer-links">
-                <a href="https://github.com/ghiridhars" aria-label="GitHub" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
-                <a href="https://linkedin.com/in/ghiridhars" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a>
-                <a href="https://x.com/SGhiridhar" aria-label="Twitter" target="_blank" rel="noopener noreferrer" class="footer-link">Twitter</a>
-            </div>
-            <p class="footer-copyright">&copy; 2026 Ghiridhar S</p>
-        </div>
-    </footer>
-
-    <!-- Floating Ambient Cockpit HUD -->
-    <aside class="ambient-hud" id="ambientHud" aria-label="Ambient weather and lunar telemetry">
-        <div class="hud-pill" id="hudPill">
-            <span class="hud-item hud-location" title="Detected Location">
-                <span class="material-symbols-sharp" aria-hidden="true">location_on</span>
-                <span id="weather-city">—</span>
-            </span>
-            <span class="hud-sep" aria-hidden="true">·</span>
-            <button class="hud-item hud-temp-btn" id="weather-temp-btn" aria-label="Toggle temperature unit" title="Click to toggle °C / °F">
-                <span id="weather-temp">—</span>
-            </button>
-            <span class="hud-sep" aria-hidden="true">·</span>
-            <span class="hud-item hud-cond" id="weather-condition" title="Sky Condition">—</span>
-            <span class="hud-sep" aria-hidden="true">·</span>
-            <span class="hud-item hud-lunar" id="weather-lunar" title="Lunar Phase & Illumination">—</span>
-            <button class="hud-expand-btn" id="hudExpandBtn" aria-expanded="false" aria-label="Toggle telemetry details" title="Open Cockpit Telemetry">
-                <span class="material-symbols-sharp" aria-hidden="true">keyboard_arrow_up</span>
-            </button>
-        </div>
-        <div class="hud-panel" id="hudPanel">
-            <div class="hud-panel-header">
-                <span>Atmospheric Telemetry</span>
-                <span id="hudStatusDot" style="color: #22c55e;">● LIVE</span>
-            </div>
-            <div class="hud-panel-grid">
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Feels Like:</span>
-                    <span class="hud-stat-val" id="weather-apparent">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Pressure:</span>
-                    <span class="hud-stat-val" id="weather-pressure">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Humidity:</span>
-                    <span class="hud-stat-val" id="weather-humidity">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">UV Index:</span>
-                    <span class="hud-stat-val" id="weather-uv">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Wind Velocity:</span>
-                    <span class="hud-stat-val" id="weather-wind">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Air Quality:</span>
-                    <span class="hud-stat-val" id="weather-aqi">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Solar Window:</span>
-                    <span class="hud-stat-val" id="weather-solar">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Lunar Phase:</span>
-                    <span class="hud-stat-val" id="weather-lunar-age">—</span>
-                </div>
-            </div>
-            <div class="hud-trend-section" id="hudTrendSection" style="display:none;">
-                <div class="hud-trend-header">
-                    <span class="hud-trend-title">12H Temperature Trend</span>
-                    <span class="hud-trend-range" id="weather-trend-range">—</span>
-                </div>
-                <div class="hud-sparkline-wrapper" id="hudSparkline"></div>
-            </div>
-        </div>
-    </aside>
+    <!-- Shared Footer & Ambient Cockpit HUD (injected via components.js) -->
+    <div id="footer-placeholder"></div>
+    <div id="hud-placeholder"></div>
 
     <!-- 3D Celestial Space Animated Background -->
     <script src="js/space-background.js"></script>

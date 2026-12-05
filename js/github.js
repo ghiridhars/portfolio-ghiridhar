@@ -194,7 +194,7 @@ function displayGitHubStats(profileData) {
  * Display GitHub repositories as project cards
  * @param {Array} repos - Array of repository objects
  */
-function displayGitHubProjects(repos) {
+function displayGitHubProjects(repos, allRepos = null) {
     if (!repos || repos.length === 0) {
         logger.warn('⚠️ No repositories to display');
         return;
@@ -206,8 +206,9 @@ function displayGitHubProjects(repos) {
         return;
     }
     
-    // Calculate total stars
-    const totalStars = repos.reduce((sum, repo) => sum + (repo.stargazers_count || 0), 0);
+    // Calculate total stars across ALL repositories (fallback to displayed repos)
+    const starSource = (allRepos && allRepos.length) ? allRepos : repos;
+    const totalStars = starSource.reduce((sum, repo) => sum + (repo.stargazers_count || 0), 0);
     const starsElement = document.querySelector('.stat-card:nth-child(3) .stat-number');
     if (starsElement) {
         animateCount(starsElement, totalStars);
@@ -251,11 +252,11 @@ function createProjectCard(repo) {
                 ${repo.name.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
             </h3>
             <div class="project-links">
-                <a href="${repo.html_url}" class="icon-link" aria-label="View code" target="_blank" rel="noopener">
+                <a href="${repo.html_url}" class="icon-link" aria-label="View code" target="_blank" rel="noopener noreferrer">
                     <span>Code</span>
                 </a>
                 ${repo.homepage ? `
-                    <a href="${repo.homepage}" class="icon-link" aria-label="View live demo" target="_blank" rel="noopener">
+                    <a href="${repo.homepage}" class="icon-link" aria-label="View live demo" target="_blank" rel="noopener noreferrer">
                         <span>Demo</span>
                     </a>
                 ` : ''}
@@ -327,8 +328,8 @@ function getTechIcon(tech) {
         'Shell': 'terminal',
         
         // Frameworks & Libraries
-        'Spring': 'deceased',
-        'Spring Boot': 'deceased',
+        'Spring': 'spa',
+        'Spring Boot': 'spa',
         'React': 'settings_ethernet',
         'Vue': 'settings_ethernet',
         'Angular': 'settings_ethernet',
@@ -530,12 +531,14 @@ function buildContributionCalendar(events) {
     calendarGrid.innerHTML = '';
     
     // Generate calendar for last 30 days
+    let totalContributions = 0;
     for (let i = 29; i >= 0; i--) {
         const date = new Date(today);
         date.setDate(today.getDate() - i);
         const dateKey = date.toISOString().split('T')[0];
         
         const contributions = contributionMap.get(dateKey) || 0;
+        totalContributions += contributions;
         const level = getContributionLevel(contributions);
         
         const dayElement = document.createElement('div');
@@ -552,10 +555,81 @@ function buildContributionCalendar(events) {
         calendarGrid.appendChild(dayElement);
     }
 
+    const summaryEl = document.getElementById('calendarSummary');
+    if (summaryEl) {
+        summaryEl.textContent = totalContributions > 0
+            ? `${totalContributions} public contribution${totalContributions === 1 ? '' : 's'} in last 30d`
+            : '0 public push events in last 30d · private/work commits omitted by GitHub API';
+    }
+
     // Add musical notes interaction to contribution grid
     initCalendarMusicNotes(calendarGrid);
     
     logger.log('✅ Contribution calendar built');
+}
+
+/**
+ * Render GitHub Language Distribution Bar across all repositories
+ * @param {Array} repos
+ */
+function renderLanguageBreakdown(repos) {
+    const container = document.getElementById('langBalanceContainer');
+    const barEl = document.getElementById('langBalanceBar');
+    const legendEl = document.getElementById('langBalanceLegend');
+    const summaryEl = document.getElementById('langBalanceSummary');
+    if (!container || !barEl || !legendEl || !repos || !repos.length) return;
+
+    const counts = {};
+    let total = 0;
+    repos.forEach(repo => {
+        if (repo.language) {
+            counts[repo.language] = (counts[repo.language] || 0) + 1;
+            total++;
+        }
+    });
+
+    if (!total) return;
+
+    const sorted = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    const topLanguages = sorted.slice(0, 5);
+    const otherCount = sorted.slice(5).reduce((sum, lang) => sum + counts[lang], 0);
+    if (otherCount > 0) {
+        topLanguages.push('Other');
+        counts.Other = otherCount;
+    }
+
+    const shades = [
+        'var(--text-dark)',
+        'rgba(160, 160, 160, 0.85)',
+        'rgba(140, 140, 140, 0.6)',
+        'rgba(180, 180, 180, 0.42)',
+        'rgba(120, 120, 120, 0.28)',
+        'rgba(100, 100, 100, 0.18)'
+    ];
+
+    let barHTML = '';
+    let legendHTML = '';
+    topLanguages.forEach((lang, idx) => {
+        const pct = Math.max(1, Math.round((counts[lang] / total) * 100));
+        const color = shades[idx % shades.length];
+        barHTML += `<div class="lang-balance-segment" style="width: ${pct}%; background-color: ${color};" title="${lang}: ${counts[lang]} repo(s) (${pct}%)"></div>`;
+        legendHTML += `
+            <div class="lang-legend-item">
+                <span class="lang-legend-dot" style="background-color: ${color};"></span>
+                <span>${lang}</span>
+                <span class="lang-legend-pct">${pct}%</span>
+            </div>
+        `;
+    });
+
+    barEl.innerHTML = barHTML;
+    legendEl.innerHTML = legendHTML;
+    if (summaryEl) {
+        const primary = topLanguages[0];
+        const primaryPct = Math.round((counts[primary] / total) * 100);
+        summaryEl.textContent = `${primary} primary (${primaryPct}% of ${total} repos)`;
+    }
+    container.style.display = 'block';
 }
 
 /**
@@ -729,25 +803,18 @@ async function initGitHub() {
             displayGitHubStats(profileData);
         }
         
-        // Build contribution calendar
-        if (eventsData && eventsData.length > 0) {
-            buildContributionCalendar(eventsData);
-        } else {
-            logger.warn('⚠️ No events data for contribution calendar');
-            const calendarGrid = document.getElementById('contributionGrid');
-            if (calendarGrid) {
-                calendarGrid.innerHTML = '<p style="text-align: center; padding: 2rem; opacity: 0.7;">No recent activity data available</p>';
-            }
-        }
+        // Build contribution calendar (render 30-day grid even when events array is empty)
+        buildContributionCalendar(Array.isArray(eventsData) ? eventsData : []);
         
-        // Update tech stack based on ALL repositories
+        // Update tech stack & language distribution based on ALL repositories
         if (allReposData && allReposData.length > 0) {
             updateTechStack(allReposData);
+            renderLanguageBreakdown(allReposData);
         }
         
-        // Display limited projects
+        // Display limited projects & total stars across all repos
         if (reposData && reposData.length > 0) {
-            displayGitHubProjects(reposData);
+            displayGitHubProjects(reposData, allReposData);
         } else {
             showErrorState('No repositories found');
         }
@@ -774,12 +841,11 @@ async function initGitHub() {
 // ========================================
 
 const TECH_RADAR_CONFIG = {
-    cacheKey: 'github_tech_radar_cache_v2',
+    cacheKey: 'github_tech_radar_cache_v3',
     cacheTTL: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
     channels: {
         spring: {
             title: 'Java & Spring Ecosystem',
-            query: 'topic:spring-boot+language:java+stars:>1000',
             presets: [
                 {
                     name: 'spring-projects/spring-ai',
@@ -821,7 +887,6 @@ const TECH_RADAR_CONFIG = {
         },
         cloud: {
             title: 'Cloud & Distributed Systems',
-            query: 'topic:microservices+topic:cloud-native+stars:>2000',
             presets: [
                 {
                     name: 'dapr/dapr',
@@ -863,7 +928,6 @@ const TECH_RADAR_CONFIG = {
         },
         ai: {
             title: 'AI & Agentic Frameworks',
-            query: 'topic:ai-agents+stars:>3000',
             presets: [
                 {
                     name: 'crewAIInc/crewAI',
@@ -948,27 +1012,30 @@ async function fetchRadarChannel(channelKey) {
     }
 
     try {
-        const res = await fetch(`https://api.github.com/search/repositories?q=${channel.query}&sort=stars&order=desc&per_page=4`);
-        if (!res.ok) throw new Error(`GitHub search HTTP ${res.status}`);
-        const data = await res.json();
+        const enriched = await Promise.all(channel.presets.map(async (preset) => {
+            try {
+                const res = await fetch(`https://api.github.com/repos/${preset.name}`);
+                if (!res.ok) return preset;
+                const repo = await res.json();
+                return {
+                    ...preset,
+                    url: repo.html_url || preset.url,
+                    stars: typeof repo.stargazers_count === 'number' ? repo.stargazers_count : preset.stars,
+                    language: repo.language || preset.language,
+                    updated: repo.pushed_at
+                        ? new Date(repo.pushed_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+                        : preset.updated
+                };
+            } catch (_) {
+                return preset;
+            }
+        }));
 
-        if (data.items && data.items.length) {
-            const items = data.items.map(repo => ({
-                name: repo.full_name,
-                url: repo.html_url,
-                description: repo.description || 'No description provided.',
-                stars: repo.stargazers_count,
-                language: repo.language || 'Code',
-                topics: repo.topics ? repo.topics.slice(0, 4) : [],
-                updated: new Date(repo.pushed_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-            }));
-
-            cached[channelKey] = items;
-            saveCachedRadar(cached);
-            return items;
-        }
+        cached[channelKey] = enriched;
+        saveCachedRadar(cached);
+        return enriched;
     } catch (err) {
-        logger.warn(`Tech Radar [${channelKey}] fetch failed (using fallback presets):`, err);
+        logger.warn(`Tech Radar [${channelKey}] enrichment failed (using curated presets):`, err);
     }
 
     return channel.presets;

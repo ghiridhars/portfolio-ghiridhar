@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Contact me for collaboration and opportunities">
-    <title>Contact - Ghiridhar</title>
+    <title>Contact — Ghiridhar S</title>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
@@ -156,7 +156,7 @@
                         
                         <button type="submit" class="btn btn-primary">Send Message</button>
                         
-                        <div id="formMessage" class="form-message"></div>
+                        <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
                     </form>
                 </div>
 
@@ -170,7 +170,11 @@
                         </div>
                         <div class="info-content">
                             <h3>Email</h3>
-                            <p>ghiridhars@gmail.com</p>
+                            <div class="email-action-row">
+                                <a href="mailto:officialghiridhar@gmail.com" class="info-email-link">officialghiridhar@gmail.com</a>
+                                <button type="button" class="copy-email-btn" id="copyEmailBtn" aria-label="Copy email address">COPY</button>
+                                <span id="copyEmailStatus" class="sr-only" role="status" aria-live="polite"></span>
+                            </div>
                         </div>
                     </div>
                     
@@ -196,11 +200,11 @@
 
                     <div class="social-links-vertical">
                         <h3>Connect With Me</h3>
-                        <a href="https://github.com/ghiridhars" class="social-link" target="_blank">
+                        <a href="https://github.com/ghiridhars" class="social-link" target="_blank" rel="noopener noreferrer">
                             <span class="social-icon"><span class="material-symbols-sharp">code</span></span>
                             <span>GitHub</span>
                         </a>
-                        <a href="https://linkedin.com/in/ghiridhars" class="social-link" target="_blank">
+                        <a href="https://linkedin.com/in/ghiridhars" class="social-link" target="_blank" rel="noopener noreferrer">
                             <span class="social-icon"><span class="material-symbols-sharp">business_center</span></span>
                             <span>LinkedIn</span>
                         </a>
@@ -215,103 +219,9 @@
     </section>
     </main>
 
-    <!-- Animated Footer -->
-    <footer class="footer animated-footer">
-        <div class="footer-wave">
-            <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-                <path class="wave wave-back" d="M0,60 C360,120 720,0 1080,60 C1260,90 1380,90 1440,60 L1440,120 L0,120 Z"/>
-                <path class="wave wave-mid" d="M0,80 C180,40 360,100 540,80 C720,60 900,100 1080,80 C1260,60 1380,100 1440,80 L1440,120 L0,120 Z"/>
-                <path class="wave wave-front" d="M0,90 C240,110 480,70 720,90 C960,110 1200,70 1440,90 L1440,120 L0,120 Z"/>
-            </svg>
-        </div>
-        <div class="container footer-content">
-            <div class="footer-stats">
-                <div class="stat-item">
-                    <span class="stat-value" id="footer-visitors">--</span>
-                    <span class="stat-label">Visitors</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-value" id="footer-pageviews">--</span>
-                    <span class="stat-label">Page Views</span>
-                </div>
-            </div>
-            <div class="footer-links">
-                <a href="https://github.com/ghiridhars" aria-label="GitHub" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
-                <a href="https://linkedin.com/in/ghiridhars" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a>
-                <a href="https://x.com/SGhiridhar" aria-label="Twitter" target="_blank" rel="noopener noreferrer" class="footer-link">Twitter</a>
-                <a href="mailto:officialghiridhar@gmail.com" aria-label="Email" class="footer-link">Email</a>
-            </div>
-            <p class="footer-copyright">&copy; 2026 Ghiridhar S</p>
-        </div>
-    </footer>
-
-    <!-- Floating Ambient Cockpit HUD -->
-    <aside class="ambient-hud" id="ambientHud" aria-label="Ambient weather and lunar telemetry">
-        <div class="hud-pill" id="hudPill">
-            <span class="hud-item hud-location" title="Detected Location">
-                <span class="material-symbols-sharp" aria-hidden="true">location_on</span>
-                <span id="weather-city">—</span>
-            </span>
-            <span class="hud-sep" aria-hidden="true">·</span>
-            <button class="hud-item hud-temp-btn" id="weather-temp-btn" aria-label="Toggle temperature unit" title="Click to toggle °C / °F">
-                <span id="weather-temp">—</span>
-            </button>
-            <span class="hud-sep" aria-hidden="true">·</span>
-            <span class="hud-item hud-cond" id="weather-condition" title="Sky Condition">—</span>
-            <span class="hud-sep" aria-hidden="true">·</span>
-            <span class="hud-item hud-lunar" id="weather-lunar" title="Lunar Phase & Illumination">—</span>
-            <button class="hud-expand-btn" id="hudExpandBtn" aria-expanded="false" aria-label="Toggle telemetry details" title="Open Cockpit Telemetry">
-                <span class="material-symbols-sharp" aria-hidden="true">keyboard_arrow_up</span>
-            </button>
-        </div>
-        <div class="hud-panel" id="hudPanel">
-            <div class="hud-panel-header">
-                <span>Atmospheric Telemetry</span>
-                <span id="hudStatusDot" style="color: #22c55e;">● LIVE</span>
-            </div>
-            <div class="hud-panel-grid">
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Feels Like:</span>
-                    <span class="hud-stat-val" id="weather-apparent">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Pressure:</span>
-                    <span class="hud-stat-val" id="weather-pressure">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Humidity:</span>
-                    <span class="hud-stat-val" id="weather-humidity">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">UV Index:</span>
-                    <span class="hud-stat-val" id="weather-uv">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Wind Velocity:</span>
-                    <span class="hud-stat-val" id="weather-wind">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Air Quality:</span>
-                    <span class="hud-stat-val" id="weather-aqi">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Solar Window:</span>
-                    <span class="hud-stat-val" id="weather-solar">—</span>
-                </div>
-                <div class="hud-stat-row">
-                    <span class="hud-stat-label">Lunar Phase:</span>
-                    <span class="hud-stat-val" id="weather-lunar-age">—</span>
-                </div>
-            </div>
-            <div class="hud-trend-section" id="hudTrendSection" style="display:none;">
-                <div class="hud-trend-header">
-                    <span class="hud-trend-title">12H Temperature Trend</span>
-                    <span class="hud-trend-range" id="weather-trend-range">—</span>
-                </div>
-                <div class="hud-sparkline-wrapper" id="hudSparkline"></div>
-            </div>
-        </div>
-    </aside>
+    <!-- Shared Footer & Ambient Cockpit HUD (injected via components.js) -->
+    <div id="footer-placeholder"></div>
+    <div id="hud-placeholder"></div>
 
     <!-- 3D Celestial Space Animated Background -->
     <script src="js/space-background.js"></script>

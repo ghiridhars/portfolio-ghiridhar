@@ -344,6 +344,13 @@ async function initAPOD() {
         renderAPOD(data);
     } catch (err) {
         logger.error('❌ NASA APOD failed:', err);
+        try {
+            const cached = JSON.parse(localStorage.getItem(APOD_CONFIG.cacheKey));
+            if (cached?.data?.url) {
+                renderAPOD(cached.data);
+                return;
+            }
+        } catch (_) {}
         document.getElementById('apod-section')?.style.setProperty('display', 'none');
     }
 }

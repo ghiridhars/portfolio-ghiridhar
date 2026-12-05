@@ -14,6 +14,10 @@ const EMAILJS_CONFIG = {
 
 // Initialize EmailJS when page loads
 (function() {
+    if (typeof emailjs === 'undefined') {
+        logger.warn('⚠️ EmailJS SDK failed to load');
+        return;
+    }
     if (EMAILJS_CONFIG.publicKey !== 'YOUR_PUBLIC_KEY') {
         emailjs.init(EMAILJS_CONFIG.publicKey);
         logger.log('✅ EmailJS initialized');
@@ -22,35 +26,41 @@ const EMAILJS_CONFIG = {
     }
 })();
 
+const CANONICAL_EMAIL = 'officialghiridhar@gmail.com';
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const CONTACT_FIELD_RULES = {
+    name: {
+        validate: (value) => value.trim().length >= 2,
+        error: 'Name must be at least 2 characters long'
+    },
+    email: {
+        validate: (value) => EMAIL_REGEX.test(value.trim()),
+        error: 'Please enter a valid email address'
+    },
+    subject: {
+        validate: (value) => value.trim().length >= 3,
+        error: 'Subject must be at least 3 characters long'
+    },
+    message: {
+        validate: (value) => value.trim().length >= 10,
+        error: 'Message must be at least 10 characters long'
+    }
+};
+
+let formMessageTimer = null;
+
 /**
  * Form Validation
- * Validates form inputs before submission
+ * Validates form inputs before submission using shared CONTACT_FIELD_RULES
  */
 function validateForm(formData) {
-    const errors = [];
-    
-    // Validate name
-    if (!formData.name || formData.name.trim().length < 2) {
-        errors.push('Name must be at least 2 characters long');
-    }
-    
-    // Validate email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formData.email || !emailRegex.test(formData.email)) {
-        errors.push('Please enter a valid email address');
-    }
-    
-    // Validate subject
-    if (!formData.subject || formData.subject.trim().length < 3) {
-        errors.push('Subject must be at least 3 characters long');
-    }
-    
-    // Validate message
-    if (!formData.message || formData.message.trim().length < 10) {
-        errors.push('Message must be at least 10 characters long');
-    }
-    
-    return errors;
+    return Object.entries(CONTACT_FIELD_RULES).reduce((errors, [field, rule]) => {
+        if (!rule.validate(formData[field] || '')) {
+            errors.push(rule.error);
+        }
+        return errors;
+    }, []);
 }
 
 /**
@@ -59,14 +69,17 @@ function validateForm(formData) {
  */
 function showFormMessage(message, type = 'success') {
     const messageElement = document.getElementById('formMessage');
-    
+
     if (messageElement) {
+        if (formMessageTimer) clearTimeout(formMessageTimer);
         messageElement.textContent = message;
         messageElement.className = `form-message ${type}`;
-        
+
         // Auto-hide after 5 seconds
-        setTimeout(() => {
+        formMessageTimer = setTimeout(() => {
             messageElement.className = 'form-message';
+            messageElement.textContent = '';
+            formMessageTimer = null;
         }, 5000);
     }
 }
@@ -95,7 +108,12 @@ function handleFormSubmit(e) {
         return;
     }
     
-    // Check if EmailJS is configured
+    // Check if EmailJS SDK is available and configured
+    if (typeof emailjs === 'undefined') {
+        showFormMessage(`Email service unavailable right now. Please email ${CANONICAL_EMAIL} directly.`, 'error');
+        logger.error('❌ EmailJS SDK not loaded');
+        return;
+    }
     if (EMAILJS_CONFIG.publicKey === 'YOUR_PUBLIC_KEY') {
         showFormMessage('Email service not configured. Please contact via email directly.', 'error');
         logger.error('❌ EmailJS not configured! Update EMAILJS_CONFIG in contact.js');
@@ -129,8 +147,12 @@ function handleFormSubmit(e) {
         // Show success message
         showFormMessage('Thank you for your message! I will get back to you soon. 📧', 'success');
         
-        // Reset form
+        // Reset form and validation indicators
         form.reset();
+        form.querySelectorAll('input, textarea').forEach(el => {
+            el.classList.remove('input-valid', 'input-invalid');
+            el.removeAttribute('aria-invalid');
+        });
         
         // Reset button
         submitButton.textContent = originalButtonText;
@@ -156,36 +178,68 @@ function handleFormSubmit(e) {
 
 /**
  * Add real-time validation feedback
- * Provides immediate feedback as user types
+ * Provides immediate feedback when leaving an input
  */
 function initRealtimeValidation() {
     const form = document.getElementById('contactForm');
     if (!form) return;
-    
+
     const inputs = form.querySelectorAll('input, textarea');
-    
+
     inputs.forEach(input => {
+        const rule = CONTACT_FIELD_RULES[input.name];
+        if (!rule) return;
+
         input.addEventListener('blur', () => {
             const value = input.value.trim();
-            const inputName = input.name;
-            
-            // Simple validation on blur
-            if (inputName === 'name' && value.length > 0 && value.length < 2) {
-                input.style.borderColor = 'var(--error-color)';
-            } else if (inputName === 'email' && value.length > 0) {
-                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                input.style.borderColor = emailRegex.test(value) 
-                    ? 'var(--success-color)' 
-                    : 'var(--error-color)';
-            } else if (value.length > 0) {
-                input.style.borderColor = 'var(--success-color)';
+            input.classList.remove('input-valid', 'input-invalid');
+            input.removeAttribute('aria-invalid');
+
+            if (!value) return;
+
+            const isValid = rule.validate(value);
+            input.classList.add(isValid ? 'input-valid' : 'input-invalid');
+            if (!isValid) {
+                input.setAttribute('aria-invalid', 'true');
             }
         });
-        
-        // Reset border color on focus
+
         input.addEventListener('focus', () => {
-            input.style.borderColor = 'var(--primary-color)';
+            input.classList.remove('input-valid', 'input-invalid');
+            input.removeAttribute('aria-invalid');
         });
+    });
+}
+
+/**
+ * Copy canonical email address to clipboard with screen-reader announcement
+ */
+function initCopyEmail() {
+    const copyBtn = document.getElementById('copyEmailBtn');
+    if (!copyBtn) return;
+
+    const statusEl = document.getElementById('copyEmailStatus');
+    let resetTimer = null;
+
+    copyBtn.addEventListener('click', async () => {
+        if (resetTimer) clearTimeout(resetTimer);
+        try {
+            await navigator.clipboard.writeText(CANONICAL_EMAIL);
+            copyBtn.textContent = 'COPIED ✓';
+            copyBtn.setAttribute('aria-label', 'Email address copied to clipboard');
+            if (statusEl) statusEl.textContent = `Copied ${CANONICAL_EMAIL} to clipboard`;
+            resetTimer = setTimeout(() => {
+                copyBtn.textContent = 'COPY';
+                copyBtn.setAttribute('aria-label', 'Copy email address');
+                if (statusEl) statusEl.textContent = '';
+                resetTimer = null;
+            }, 2000);
+        } catch (err) {
+            logger.warn('Clipboard copy failed:', err);
+            copyBtn.textContent = 'MAILTO ↑';
+            copyBtn.setAttribute('aria-label', 'Copy failed; use the email link beside this button');
+            if (statusEl) statusEl.textContent = 'Copy failed; please use the email link directly.';
+        }
     });
 }
 
@@ -194,7 +248,8 @@ function initRealtimeValidation() {
  */
 document.addEventListener('DOMContentLoaded', () => {
     const contactForm = document.getElementById('contactForm');
-    
+    initCopyEmail();
+
     if (contactForm) {
         contactForm.addEventListener('submit', handleFormSubmit);
         initRealtimeValidation();

@@ -4,6 +4,8 @@
 // Requires: utils.js (for logger)
 // ========================================
 
+const CARD_TILT_SELECTOR = '.portfolio-item, .card, .book-item';
+
 /**
  * Vector2D - Basic 2D vector math
  */
@@ -677,8 +679,7 @@ class PhysicsWorld {
 
     attachCardTilt(root = document) {
         if (!root) return;
-        const selector = '.portfolio-item, .card, .stoic-quote-card, .apod-card, .book-item, .project-card, .radar-card, .info-item';
-        const cards = root.querySelectorAll ? root.querySelectorAll(selector) : [];
+        const cards = root.querySelectorAll ? root.querySelectorAll(CARD_TILT_SELECTOR) : [];
         cards.forEach(card => {
             this.addTilt(card, {
                 maxTilt: 8,
@@ -810,18 +811,17 @@ function initPhysics() {
 
     // Automatically observe dynamic card insertions (e.g. books library catalog, tech radar feed)
     if (typeof MutationObserver !== 'undefined' && document.body) {
-        const cardSelector = '.portfolio-item, .card, .stoic-quote-card, .apod-card, .book-item, .project-card, .radar-card, .info-item';
         const cardObserver = new MutationObserver((mutations) => {
             let hasNewCards = false;
             for (const m of mutations) {
                 if (m.addedNodes && m.addedNodes.length > 0) {
                     for (const node of m.addedNodes) {
                         if (node.nodeType === 1) {
-                            if (node.matches && node.matches(cardSelector)) {
+                            if (node.matches && node.matches(CARD_TILT_SELECTOR)) {
                                 hasNewCards = true;
                                 break;
                             }
-                            if (node.querySelector && node.querySelector(cardSelector)) {
+                            if (node.querySelector && node.querySelector(CARD_TILT_SELECTOR)) {
                                 hasNewCards = true;
                                 break;
                             }

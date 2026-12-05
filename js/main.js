@@ -540,28 +540,11 @@ function initScrollToTop() {
     if (!scrollBtn) {
         scrollBtn = document.createElement('button');
         scrollBtn.id = 'scrollToTop';
-        scrollBtn.innerHTML = '↑';
+        scrollBtn.className = 'scroll-to-top-btn transition-enabled';
+        scrollBtn.textContent = '↑';
         scrollBtn.setAttribute('aria-label', 'Scroll to top');
-        scrollBtn.style.cssText = `
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            font-size: 1.5rem;
-            cursor: pointer;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-            z-index: 1000;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        `;
         document.body.appendChild(scrollBtn);
-        
+
         // Scroll to top when clicked
         scrollBtn.addEventListener('click', () => {
             window.scrollTo({
@@ -570,15 +553,13 @@ function initScrollToTop() {
             });
         });
     }
-    
+
     // Show/hide button based on scroll position (throttled)
     const handleScroll = throttle(() => {
         if (window.pageYOffset > 300) {
-            scrollBtn.style.opacity = '1';
-            scrollBtn.style.visibility = 'visible';
+            scrollBtn.classList.add('visible');
         } else {
-            scrollBtn.style.opacity = '0';
-            scrollBtn.style.visibility = 'hidden';
+            scrollBtn.classList.remove('visible');
         }
     }, 100);
     
@@ -690,7 +671,7 @@ function initScrollAnimations() {
         '.repo-card',
         '.project-card',
         '.book-item',
-        '.portfolio-item',
+        '.portfolio-item:not(.portfolio-item-hidden)',
         '.stoic-quote-card',
         '.poetry-card',
         '.about-content',
@@ -720,6 +701,11 @@ function initScrollAnimations() {
                 setTimeout(() => {
                     el.style.opacity = '1';
                     el.style.transform = 'translateY(0)';
+                    // Clear inline transform/transition after animation so hover & physics never conflict
+                    setTimeout(() => {
+                        el.style.transform = '';
+                        el.style.transition = '';
+                    }, 560);
                 }, delay);
                 observer.unobserve(el);
             }
