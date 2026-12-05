@@ -689,8 +689,8 @@ class Gallery3D {
             ctx.fillRect(x - 2, z - 2, 4, 4);
         });
         
-        // Draw player position
-        ctx.fillStyle = '#ff4444';
+        // Draw player position (monochrome indicator)
+        ctx.fillStyle = isDark ? '#ffffff' : '#000000';
         const playerX = offsetX + this.camera.position.x * scale / 5;
         const playerZ = offsetY + this.camera.position.z * scale / 5;
         
@@ -702,7 +702,7 @@ class Gallery3D {
         const dir = new THREE.Vector3(0, 0, -1);
         dir.applyQuaternion(this.camera.quaternion);
         
-        ctx.strokeStyle = '#ff4444';
+        ctx.strokeStyle = isDark ? '#ffffff' : '#000000';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(playerX, playerZ);

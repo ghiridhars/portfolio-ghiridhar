@@ -169,6 +169,127 @@ const domCache = {
     }
 };
 
+/**
+ * Escape HTML special characters for safe template interpolation
+ * @param {*} value - Input value to coerce and escape
+ * @returns {string} Escaped string
+ */
+function escapeHTML(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+/**
+ * Validate and normalize HTTP(S) URLs before writing to href/src attributes
+ * @param {string} url - Candidate URL
+ * @returns {string} Safe HTTP(S) URL or '#'
+ */
+function sanitizeHttpUrl(url) {
+    if (!url || typeof url !== 'string') return '#';
+    try {
+        const base = typeof location !== 'undefined' ? location.href : 'https://example.com';
+        const parsed = new URL(url, base);
+        return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '#';
+    } catch (_) {
+        return '#';
+    }
+}
+
+/**
+ * Accessible Modal Dialog Controller
+ * Manages focus capture/restoration, Tab trapping, Escape key, and backdrop click dismissal
+ * @param {Object} options
+ * @returns {{ open: Function, close: Function, isOpen: Function } | null}
+ */
+function createModalController({
+    backdrop,
+    dialogSelector,
+    initialFocusSelector,
+    onKeyDown
+} = {}) {
+    if (!backdrop) return null;
+
+    const dialog = dialogSelector ? backdrop.querySelector(dialogSelector) : backdrop.firstElementChild;
+    if (dialog && !dialog.hasAttribute('tabindex')) {
+        dialog.setAttribute('tabindex', '-1');
+    }
+
+    let lastFocusedEl = null;
+
+    function isOpen() {
+        return backdrop.style.display === 'flex';
+    }
+
+    function open() {
+        if (!isOpen()) {
+            lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }
+        backdrop.style.display = 'flex';
+        backdrop.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+
+        const initialEl = initialFocusSelector ? backdrop.querySelector(initialFocusSelector) : null;
+        (initialEl || dialog)?.focus();
+    }
+
+    function close() {
+        const restoreTarget = lastFocusedEl;
+        lastFocusedEl = null;
+        if (restoreTarget && typeof restoreTarget.focus === 'function' && restoreTarget.isConnected) {
+            restoreTarget.focus();
+        }
+        backdrop.style.display = 'none';
+        backdrop.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (!isOpen()) return;
+        if (e.key === 'Escape') {
+            close();
+            return;
+        }
+        if (e.key === 'Tab') {
+            const focusables = Array.from(
+                backdrop.querySelectorAll(
+                    'button:not([disabled]):not([hidden]), [href]:not([hidden]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                )
+            ).filter(el => el.getClientRects().length > 0);
+            if (!focusables.length) {
+                e.preventDefault();
+                dialog?.focus();
+                return;
+            }
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey) {
+                if (document.activeElement === first || !backdrop.contains(document.activeElement)) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else if (document.activeElement === last || !backdrop.contains(document.activeElement)) {
+                e.preventDefault();
+                first.focus();
+            }
+            return;
+        }
+        if (typeof onKeyDown === 'function') {
+            onKeyDown(e);
+        }
+    });
+
+    return { open, close, isOpen };
+}
+
 // Export for potential module usage
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
@@ -179,6 +300,9 @@ if (typeof module !== 'undefined' && module.exports) {
         formatNumber,
         prefersReducedMotion,
         getCurrentTheme,
+        escapeHTML,
+        sanitizeHttpUrl,
+        createModalController,
         domCache,
         DEBUG_MODE
     };

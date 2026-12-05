@@ -8,6 +8,7 @@
 let currentBooksCache = [];
 let activeEinkBookId = null;
 let einkFlashTimer = null;
+let bookModalController = null;
 
 const MONTH_ORDER = {
     january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
@@ -421,9 +422,13 @@ function initBooksFilter() {
         button.addEventListener('click', () => {
             const filterGroup = button.closest('.book-filters, .status-filters');
             if (filterGroup) {
-                filterGroup.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                filterGroup.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-pressed', 'false');
+                });
             }
             button.classList.add('active');
+            button.setAttribute('aria-pressed', 'true');
             applyFilters();
         });
     });
@@ -434,7 +439,9 @@ function initBooksFilter() {
             const searchInput = document.getElementById('bookSearch');
             if (searchInput) searchInput.value = '';
             document.querySelectorAll('.book-filters .filter-btn, .status-filters .filter-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.getAttribute('data-filter') === 'all');
+                const isAll = btn.getAttribute('data-filter') === 'all';
+                btn.classList.toggle('active', isAll);
+                btn.setAttribute('aria-pressed', isAll ? 'true' : 'false');
             });
             applyFilters();
         });
@@ -564,11 +571,11 @@ function renderReadingBalance(books = (currentBooksCache.length ? currentBooksCa
         const label = CATEGORY_LABELS[cat] || cat;
         const color = categoryShades[cat] || 'rgba(128,128,128,0.5)';
 
-        barHTML += `<div class="balance-segment" style="width: ${pct}%; background-color: ${color};" title="${label}: ${count} (${pct}%)"></div>`;
+        barHTML += `<div class="balance-segment" style="width: ${pct}%; background-color: ${color};" title="${escapeHTML(label)}: ${count} (${pct}%)"></div>`;
         legendHTML += `
             <div class="balance-legend-item">
                 <span class="balance-legend-dot" style="background-color: ${color};"></span>
-                <span class="balance-legend-name">${label}</span>
+                <span class="balance-legend-name">${escapeHTML(label)}</span>
                 <span class="balance-legend-pct">${pct}%</span>
             </div>
         `;
@@ -585,6 +592,21 @@ function renderReadingBalance(books = (currentBooksCache.length ? currentBooksCa
 }
 
 /**
+ * Lazily return shared modal controller for the Book Dossier dialog
+ */
+function getBookModalController() {
+    if (bookModalController) return bookModalController;
+    const backdrop = document.getElementById('bookModalBackdrop');
+    if (!backdrop) return null;
+    bookModalController = createModalController({
+        backdrop,
+        dialogSelector: '.book-modal-dialog',
+        initialFocusSelector: '#bookModalClose'
+    });
+    return bookModalController;
+}
+
+/**
  * Open Interactive Book Dossier Modal
  * @param {number} bookId - Unique book identifier
  */
@@ -596,42 +618,49 @@ function openBookDossier(bookId) {
     const content = document.getElementById('bookModalContent');
     if (!backdrop || !content) return;
 
-    const categoryLabel = CATEGORY_LABELS[book.category] || book.category;
-    const statusLabel = STATUS_LABELS[book.status] || book.status;
-    const coverUrl = book.cover || (book.isbn ? getOpenLibraryCover(book.isbn, 'L') : '');
+    const categoryLabel = escapeHTML(CATEGORY_LABELS[book.category] || book.category);
+    const statusLabel = escapeHTML(STATUS_LABELS[book.status] || book.status);
+    const rawCover = book.cover || (book.isbn ? getOpenLibraryCover(book.isbn, 'L') : '');
+    const safeCoverUrl = rawCover ? sanitizeHttpUrl(rawCover) : '';
+    const safeTitle = escapeHTML(book.title);
+    const safeAuthor = escapeHTML(book.author);
+    const safeIsbn = book.isbn ? escapeHTML(book.isbn) : '';
+    const openLibraryUrl = book.isbn ? sanitizeHttpUrl(`https://openlibrary.org/isbn/${encodeURIComponent(book.isbn)}`) : '';
 
     content.innerHTML = `
         <div class="dossier-layout">
             <div class="dossier-cover-col">
-                ${coverUrl ? `<img src="${coverUrl}" alt="${book.title} cover" class="dossier-cover-img" loading="lazy" onerror="this.outerHTML='<div class=\\'cover-placeholder\\'>📖</div>'" onload="if(this.naturalWidth<=1)this.outerHTML='<div class=\\'cover-placeholder\\'>📖</div>'">` : `<div class="cover-placeholder">📖</div>`}
+                ${safeCoverUrl && safeCoverUrl !== '#'
+                    ? `<img id="dossierCoverImg" src="${safeCoverUrl}" alt="${safeTitle} cover" class="dossier-cover-img" loading="lazy">`
+                    : `<div class="cover-placeholder">📖</div>`}
             </div>
             <div class="dossier-info-col">
                 <div class="dossier-header">
                     <span class="dossier-badge">${categoryLabel}</span>
                     <span class="dossier-badge status">${statusLabel}</span>
                 </div>
-                <h2 class="dossier-title" id="modalBookTitle">${book.title}</h2>
-                <p class="dossier-author">by <strong>${book.author}</strong> ${book.publishYear ? `· First published in ${book.publishYear}` : ''}</p>
+                <h2 class="dossier-title" id="modalBookTitle">${safeTitle}</h2>
+                <p class="dossier-author">by <strong>${safeAuthor}</strong> ${book.publishYear ? `· First published in ${escapeHTML(book.publishYear)}` : ''}</p>
                 
                 ${book.rating > 0 ? `<div class="dossier-rating">${generateStarRating(book.rating)}</div>` : ''}
 
                 ${book.subjects && book.subjects.length ? `
                 <div class="dossier-tags">
-                    ${book.subjects.map(s => `<span class="subject-pill">${s}</span>`).join('')}
+                    ${book.subjects.map(s => `<span class="subject-pill">${escapeHTML(s)}</span>`).join('')}
                 </div>` : ''}
 
                 <div class="dossier-metrics">
                     <div class="dossier-metric">
-                        <span class="dossier-metric-val">${(book.pagesRead && book.pages) ? `${book.pagesRead} / ${book.pages} pp.` : (book.pages ? `${book.pages} pp.` : '—')}</span>
-                        <span class="dossier-metric-label">${typeof book.progressPct === 'number' ? `Progress (${book.progressPct}%)` : 'Volume'}</span>
+                        <span class="dossier-metric-val">${(book.pagesRead && book.pages) ? `${escapeHTML(book.pagesRead)} / ${escapeHTML(book.pages)} pp.` : (book.pages ? `${escapeHTML(book.pages)} pp.` : '—')}</span>
+                        <span class="dossier-metric-label">${typeof book.progressPct === 'number' ? `Progress (${escapeHTML(book.progressPct)}%)` : 'Volume'}</span>
                     </div>
                     <div class="dossier-metric">
-                        <span class="dossier-metric-val">${book.year || '—'}</span>
+                        <span class="dossier-metric-val">${escapeHTML(book.year || '—')}</span>
                         <span class="dossier-metric-label">Encounter Year</span>
                     </div>
-                    ${book.isbn ? `
+                    ${safeIsbn ? `
                     <div class="dossier-metric">
-                        <span class="dossier-metric-val">${book.isbn}</span>
+                        <span class="dossier-metric-val">${safeIsbn}</span>
                         <span class="dossier-metric-label">ISBN Catalog</span>
                     </div>` : ''}
                 </div>
@@ -639,42 +668,48 @@ function openBookDossier(bookId) {
                 ${book.synopsis ? `
                 <div class="dossier-synopsis">
                     <h4>Open Library Record & Excerpt</h4>
-                    <p>${book.synopsis}</p>
+                    <p>${escapeHTML(book.synopsis)}</p>
                 </div>` : ''}
 
                 ${book.review ? `
                 <div class="dossier-review">
                     <h4>Perusal Notes</h4>
-                    <p>${book.review}</p>
+                    <p>${escapeHTML(book.review)}</p>
                 </div>` : ''}
 
                 <div class="dossier-footer">
-                    ${book.isbn ? `<a href="https://openlibrary.org/isbn/${book.isbn}" target="_blank" rel="noopener noreferrer" class="btn-dossier-link">View Full Record on Open Library ↗</a>` : ''}
+                    ${openLibraryUrl && openLibraryUrl !== '#' ? `<a href="${openLibraryUrl}" target="_blank" rel="noopener noreferrer" class="btn-dossier-link">View Full Record on Open Library ↗</a>` : ''}
                 </div>
             </div>
         </div>
     `;
 
-    backdrop.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
+    const dossierCoverImg = document.getElementById('dossierCoverImg');
+    if (dossierCoverImg) {
+        const replaceWithFallback = () => {
+            dossierCoverImg.outerHTML = '<div class="cover-placeholder">📖</div>';
+        };
+        dossierCoverImg.addEventListener('error', replaceWithFallback);
+        dossierCoverImg.addEventListener('load', () => {
+            if (dossierCoverImg.naturalWidth <= 1) replaceWithFallback();
+        });
+    }
+
+    getBookModalController()?.open();
 }
 
 /**
  * Close Book Dossier Modal
  */
 function closeBookDossier() {
-    const backdrop = document.getElementById('bookModalBackdrop');
-    if (backdrop) {
-        backdrop.style.display = 'none';
-        document.body.style.overflow = '';
-    }
+    getBookModalController()?.close();
 }
 
 /**
  * Initialize Book Dossier Modal Event Listeners
  */
 function initBookDossierModal() {
-    const backdrop = document.getElementById('bookModalBackdrop');
+    getBookModalController();
     const closeBtn = document.getElementById('bookModalClose');
 
     if (closeBtn) {
@@ -683,20 +718,6 @@ function initBookDossierModal() {
             closeBookDossier();
         });
     }
-
-    if (backdrop) {
-        backdrop.addEventListener('click', (e) => {
-            if (e.target === backdrop) {
-                closeBookDossier();
-            }
-        });
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && backdrop && backdrop.style.display === 'flex') {
-            closeBookDossier();
-        }
-    });
 }
 
 /**
@@ -798,7 +819,9 @@ function initTrivia() {
 async function startTrivia() {
     logger.log('🚀 Starting trivia quiz...');
 
+    const startBtn = document.getElementById('startTriviaBtn');
     const loadingText = document.querySelector('.trivia-description');
+    if (startBtn) startBtn.disabled = true;
     if (loadingText) {
         loadingText.textContent = 'Loading questions...';
     }
@@ -828,10 +851,12 @@ async function startTrivia() {
         currentQuestionIndex = 0;
         triviaScore = 0;
 
+        if (startBtn) startBtn.disabled = false;
         showScreen('quiz');
         displayQuestion();
     } catch (error) {
         logger.error('❌ Error loading trivia:', error);
+        if (startBtn) startBtn.disabled = false;
         if (loadingText) {
             loadingText.textContent = 'Failed to load questions. Please try again.';
         }

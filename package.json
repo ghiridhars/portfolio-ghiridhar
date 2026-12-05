@@ -1,0 +1,10 @@
+{
+  "name": "portfolio-ghiridhar",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Personal portfolio and interactive web playground built with vanilla HTML5, CSS3, and ES6+ JavaScript.",
+  "scripts": {
+    "test": "node --test tests/run-tests.mjs",
+    "lint:syntax": "node --input-type=module -e \"import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; for (const dir of ['js','scripts','tests']) for (const f of fs.readdirSync(dir)) if (/\\.m?js$/.test(f)) execFileSync(process.execPath, ['--check', dir + '/' + f]); console.log('All JS syntax OK');\""
+  }
+}

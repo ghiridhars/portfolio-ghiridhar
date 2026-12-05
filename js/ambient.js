@@ -72,9 +72,9 @@ function getLunarPhase(date = new Date()) {
     const b = 2 - a + Math.floor(a / 4);
     const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524.5;
 
-    // Reference new moon: Jan 6, 2000, 18:14 UTC (JD 2451549.26)
+    // Reference new moon: Jan 6, 2000, 18:14 UTC (JD 2451550.26)
     const synodicMonth = 29.53058867;
-    const daysSinceNewMoon = (jd - 2451549.26) % synodicMonth;
+    const daysSinceNewMoon = (jd - 2451550.26) % synodicMonth;
     const age = daysSinceNewMoon < 0 ? daysSinceNewMoon + synodicMonth : daysSinceNewMoon;
     const phaseFraction = age / synodicMonth;
     const illumination = Math.round((1 - Math.cos(2 * Math.PI * phaseFraction)) / 2 * 100);
@@ -190,6 +190,20 @@ async function fetchWeather() {
     return data;
 }
 
+function renderLunarTelemetry() {
+    const lunar = getLunarPhase();
+    const lunarEl = document.getElementById('weather-lunar');
+    const lunarAgeEl = document.getElementById('weather-lunar-age');
+    if (lunarEl) {
+        lunarEl.textContent = `${lunar.icon} ${lunar.illumination}%`;
+        lunarEl.title = `Moon: ${lunar.name} (${lunar.illumination}% illuminated · Day ${lunar.age}/29.5)`;
+    }
+    if (lunarAgeEl) {
+        lunarAgeEl.textContent = `${lunar.name} (Day ${lunar.age} / 29.5)`;
+    }
+    return lunar;
+}
+
 function renderWeather(data) {
     currentWeatherState = data;
     const unit = getPreferredUnit();
@@ -197,11 +211,9 @@ function renderWeather(data) {
     const tempEl = document.getElementById('weather-temp');
     const condEl = document.getElementById('weather-condition');
     const cityEl = document.getElementById('weather-city');
-    const lunarEl = document.getElementById('weather-lunar');
     const apparentEl = document.getElementById('weather-apparent');
     const humidityEl = document.getElementById('weather-humidity');
     const windEl = document.getElementById('weather-wind');
-    const lunarAgeEl = document.getElementById('weather-lunar-age');
 
     if (cityEl) cityEl.textContent = data.city;
     if (tempEl) tempEl.textContent = formatTemperature(data.temp, unit);
@@ -214,18 +226,13 @@ function renderWeather(data) {
         condEl.title = `Sky: ${conditionText} · Feels like: ${formatTemperature(data.apparentTemp, unit)} · Humidity: ${data.humidity}% · Wind: ${data.windSpeed} km/h`;
     }
 
-    // Render Lunar Phase
-    const lunar = getLunarPhase();
-    if (lunarEl) {
-        lunarEl.textContent = `${lunar.icon} ${lunar.illumination}%`;
-        lunarEl.title = `Moon: ${lunar.name} (${lunar.illumination}% illuminated · Day ${lunar.age}/29.5)`;
-    }
+    // Refresh Lunar Phase
+    renderLunarTelemetry();
 
     // Render Cockpit Panel Stats
     if (apparentEl) apparentEl.textContent = formatTemperature(data.apparentTemp, unit);
     if (humidityEl) humidityEl.textContent = `${data.humidity}%`;
     if (windEl) windEl.textContent = `${data.windSpeed} km/h`;
-    if (lunarAgeEl) lunarAgeEl.textContent = `${lunar.name} (Day ${lunar.age} / 29.5)`;
 }
 
 function initWeatherInteractions() {
@@ -269,19 +276,15 @@ function initWeatherInteractions() {
 
 async function initWeather() {
     initWeatherInteractions();
+    // Render astronomical lunar phase immediately offline without waiting on network
+    renderLunarTelemetry();
     try {
         const data = await fetchWeather();
         renderWeather(data);
         logger.log('✅ Ambient Cockpit HUD loaded');
     } catch (err) {
         logger.error('❌ Weather failed:', err);
-        // Even if network weather fails, lunar engine calculation works offline
-        const lunar = getLunarPhase();
-        const lunarEl = document.getElementById('weather-lunar');
-        if (lunarEl) {
-            lunarEl.textContent = `${lunar.icon} ${lunar.illumination}%`;
-            lunarEl.title = `Moon: ${lunar.name} (${lunar.illumination}% illuminated)`;
-        }
+        renderLunarTelemetry();
     }
 }
 
@@ -307,27 +310,31 @@ function renderAPOD(data) {
     if (!container) return;
 
     const isVideo = data.media_type === 'video';
+    const safeUrl = sanitizeHttpUrl(data.url);
+    const safeTitle = escapeHTML(data.title);
+    const safeDate = escapeHTML(data.date);
     const mediaHTML = isVideo
         ? `<div class="apod-video-wrapper">
-               <iframe src="${data.url}" frameborder="0" allowfullscreen title="${data.title}"></iframe>
+               <iframe src="${safeUrl}" frameborder="0" allowfullscreen title="${safeTitle}"></iframe>
            </div>`
-        : `<img src="${data.url}" alt="${data.title}" loading="lazy">`;
+        : `<img src="${safeUrl}" alt="${safeTitle}" loading="lazy">`;
 
     // Cap explanation at ~380 chars to keep the card balanced
-    const blurb = data.explanation.length > 380
-        ? data.explanation.slice(0, 377) + '…'
-        : data.explanation;
+    const rawExplanation = data.explanation || '';
+    const blurb = rawExplanation.length > 380
+        ? rawExplanation.slice(0, 377) + '…'
+        : rawExplanation;
 
     const credit = data.copyright
-        ? `<p class="apod-credit">© ${data.copyright.trim().replace(/\n/g, ' ')}</p>`
+        ? `<p class="apod-credit">© ${escapeHTML(data.copyright.trim().replace(/\n/g, ' '))}</p>`
         : '';
 
     container.innerHTML = `
         <div class="apod-media">${mediaHTML}</div>
         <div class="apod-info">
-            <p class="apod-date">${data.date}</p>
-            <h3 class="apod-title">${data.title}</h3>
-            <p class="apod-explanation">${blurb}</p>
+            <p class="apod-date">${safeDate}</p>
+            <h3 class="apod-title">${safeTitle}</h3>
+            <p class="apod-explanation">${escapeHTML(blurb)}</p>
             ${credit}
         </div>
     `;
@@ -357,7 +364,16 @@ async function initAPOD() {
 
 // ─── Boot ─────────────────────────────────────────────────────────────────
 
-document.addEventListener('DOMContentLoaded', () => {
-    initWeather();
-    initAPOD();
-});
+if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+        initWeather();
+        initAPOD();
+    });
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        getLunarPhase,
+        formatTemperature
+    };
+}

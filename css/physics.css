@@ -117,8 +117,8 @@
     position: fixed;
     bottom: 20px;
     left: 20px;
-    background: rgba(0, 0, 0, 0.8);
-    color: #0f0;
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
     font-family: var(--font-mono);
     font-size: 12px;
     padding: 10px;

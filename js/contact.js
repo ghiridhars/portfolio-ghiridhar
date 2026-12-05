@@ -12,19 +12,17 @@ const EMAILJS_CONFIG = {
     templateID: 'template_hogmok8'      // Replace with your Template ID
 };
 
-// Initialize EmailJS when page loads
-(function() {
+// Initialize EmailJS when running in a browser context
+if (typeof document !== 'undefined') {
     if (typeof emailjs === 'undefined') {
         logger.warn('⚠️ EmailJS SDK failed to load');
-        return;
-    }
-    if (EMAILJS_CONFIG.publicKey !== 'YOUR_PUBLIC_KEY') {
+    } else if (EMAILJS_CONFIG.publicKey !== 'YOUR_PUBLIC_KEY') {
         emailjs.init(EMAILJS_CONFIG.publicKey);
         logger.log('✅ EmailJS initialized');
     } else {
         logger.warn('⚠️ EmailJS not configured. Please update EMAILJS_CONFIG in contact.js');
     }
-})();
+}
 
 const CANONICAL_EMAIL = 'officialghiridhar@gmail.com';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -246,13 +244,24 @@ function initCopyEmail() {
 /**
  * Initialize contact page functionality
  */
-document.addEventListener('DOMContentLoaded', () => {
-    const contactForm = document.getElementById('contactForm');
-    initCopyEmail();
+if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+        const contactForm = document.getElementById('contactForm');
+        initCopyEmail();
 
-    if (contactForm) {
-        contactForm.addEventListener('submit', handleFormSubmit);
-        initRealtimeValidation();
-        logger.log('Contact form initialized! 📧');
-    }
-});
+        if (contactForm) {
+            contactForm.addEventListener('submit', handleFormSubmit);
+            initRealtimeValidation();
+            logger.log('Contact form initialized! 📧');
+        }
+    });
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        CANONICAL_EMAIL,
+        EMAIL_REGEX,
+        CONTACT_FIELD_RULES,
+        validateForm
+    };
+}

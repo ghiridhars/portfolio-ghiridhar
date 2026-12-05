@@ -509,27 +509,6 @@ function highlightCurrentPage() {
 }
 
 /**
- * Lazy Loading Images
- * Improves performance by loading images only when needed
- */
-function initLazyLoading() {
-    const images = document.querySelectorAll('img[data-src]');
-    
-    const imageObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const img = entry.target;
-                img.src = img.dataset.src;
-                img.removeAttribute('data-src');
-                observer.unobserve(img);
-            }
-        });
-    });
-    
-    images.forEach(img => imageObserver.observe(img));
-}
-
-/**
  * Show/Hide Scroll to Top Button
  * Displays a button to scroll back to top when user scrolls down
  */
@@ -732,7 +711,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initPoetry();                // Initialize Poetry API
     initStoicQuote();            // Initialize Stoic quote API
     highlightCurrentPage();
-    initLazyLoading();
     initScrollToTop();
     initScrollProgress();        // Initialize scroll progress bar
     initSiteStats();             // Initialize footer site stats
@@ -749,7 +727,6 @@ if (typeof module !== 'undefined' && module.exports) {
         initMobileNav,
         initSmoothScroll,
         highlightCurrentPage,
-        initLazyLoading,
         initScrollToTop,
         initSiteStats,
         initSisyphusLogo,

@@ -127,13 +127,7 @@ function initArtLightbox() {
         };
     });
 
-    const dialog = backdrop.querySelector('.art-lightbox-dialog');
-    if (dialog && !dialog.hasAttribute('tabindex')) {
-        dialog.setAttribute('tabindex', '-1');
-    }
-
     let currentIdx = 0;
-    let lastFocusedEl = null;
 
     function renderAt(index) {
         currentIdx = (index + artworks.length) % artworks.length;
@@ -147,26 +141,19 @@ function initArtLightbox() {
         }
     }
 
-    function openLightbox(index) {
-        if (backdrop.style.display !== 'flex') {
-            lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const modal = createModalController({
+        backdrop,
+        dialogSelector: '.art-lightbox-dialog',
+        initialFocusSelector: '#artLightboxClose',
+        onKeyDown: (e) => {
+            if (e.key === 'ArrowLeft') renderAt(currentIdx - 1);
+            else if (e.key === 'ArrowRight') renderAt(currentIdx + 1);
         }
-        renderAt(index);
-        backdrop.style.display = 'flex';
-        backdrop.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        (closeBtn || dialog)?.focus();
-    }
+    });
 
-    function closeLightbox() {
-        const restoreTarget = lastFocusedEl;
-        lastFocusedEl = null;
-        if (restoreTarget && typeof restoreTarget.focus === 'function' && restoreTarget.isConnected) {
-            restoreTarget.focus();
-        }
-        backdrop.style.display = 'none';
-        backdrop.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
+    function openLightbox(index) {
+        renderAt(index);
+        modal?.open();
     }
 
     items.forEach((item, idx) => {
@@ -188,41 +175,7 @@ function initArtLightbox() {
 
     if (prevBtn) prevBtn.addEventListener('click', () => renderAt(currentIdx - 1));
     if (nextBtn) nextBtn.addEventListener('click', () => renderAt(currentIdx + 1));
-    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
-
-    backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) closeLightbox();
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (backdrop.style.display !== 'flex') return;
-        if (e.key === 'Escape') {
-            closeLightbox();
-        } else if (e.key === 'ArrowLeft') {
-            renderAt(currentIdx - 1);
-        } else if (e.key === 'ArrowRight') {
-            renderAt(currentIdx + 1);
-        } else if (e.key === 'Tab') {
-            const focusables = Array.from(
-                backdrop.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')
-            );
-            if (!focusables.length) {
-                e.preventDefault();
-                return;
-            }
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-            if (e.shiftKey) {
-                if (document.activeElement === first || !backdrop.contains(document.activeElement)) {
-                    e.preventDefault();
-                    last.focus();
-                }
-            } else if (document.activeElement === last || !backdrop.contains(document.activeElement)) {
-                e.preventDefault();
-                first.focus();
-            }
-        }
-    });
+    if (closeBtn) closeBtn.addEventListener('click', () => modal?.close());
 }
 
 /**

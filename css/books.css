@@ -914,15 +914,17 @@
 }
 
 .answer-btn.correct {
-    background-color: #22c55e;
-    color: #ffffff;
-    border-color: #22c55e;
+    background-color: var(--libri-invert-bg);
+    color: var(--libri-invert-fg);
+    border-color: var(--libri-invert-bg);
+    font-weight: 700;
 }
 
 .answer-btn.incorrect {
-    background-color: #ef4444;
-    color: #ffffff;
-    border-color: #ef4444;
+    background-color: var(--libri-surface);
+    color: var(--libri-ink);
+    border: 2px dashed var(--libri-ink);
+    text-decoration: line-through;
 }
 
 .answer-btn:disabled {
@@ -944,12 +946,9 @@
     margin-bottom: var(--spacing-md);
 }
 
-.feedback-text.correct {
-    color: #22c55e;
-}
-
+.feedback-text.correct,
 .feedback-text.incorrect {
-    color: #ef4444;
+    color: var(--libri-ink);
 }
 
 .trivia-results {
@@ -1044,9 +1043,12 @@
     z-index: 10;
 }
 
-.book-modal-close:hover {
+.book-modal-close:hover,
+.book-modal-close:focus-visible {
     background: var(--text-dark);
     color: var(--bg-white);
+    outline: 2px solid var(--text-dark);
+    outline-offset: 2px;
 }
 
 .book-modal-content {

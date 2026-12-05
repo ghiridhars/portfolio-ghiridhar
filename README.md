@@ -1,104 +1,79 @@
 # Portfolio Website
 
-A clean, responsive portfolio website built with vanilla HTML, CSS, and JavaScript. Features dynamic GitHub integration, dark/light theme toggle, and EmailJS contact form.
+A monochrome brutalist retro-tech personal portfolio and interactive web playground built with vanilla HTML5, CSS3, and ES6+ JavaScript.
 
 ## Features
 
 ### Pages
-- **Home** - Introduction with profile and quick links
-- **Work** - Portfolio showcase for art and literature
-- **Books** - Categorized book library with filtering
-- **Coding** - GitHub-powered projects display with tech stack analysis
-- **Contact** - Working contact form with EmailJS integration
+- **Home** (`index.html`) — Hero introduction, interactive Stoic quote reader, profile overview, and daily NASA APOD perspective.
+- **Work** (`portfolio.html`) — Monochrome art showcase (`Artēs`) with keyboard-accessible lightbox, lazy-loaded Three.js 3D art gallery room, and random classic poetry (`Litterae`).
+- **Librī** (`books.html`) — 2D E-Ink Reader Desk + searchable Unified Book Ledger, Collection Balance bar, Open Library dossier modal, Xteink/CrossPoint reading progress sync, and literary trivia quiz.
+- **Coding** (`coding.html`) — GitHub profile stats, 30-day musical contribution graph, GitHub Language Footprint bar, curated Tech Radar channels, and recent repository cards.
+- **Contact** (`contact.html`) — Validated EmailJS contact form, canonical email with copy-to-clipboard button, and social links.
 
-### Functionality
-- **Dark/Light Theme Toggle** - Persistent theme preference using localStorage
-- **Mobile-Responsive Navigation** - Hamburger menu with smooth animations
-- **GitHub Integration** - Automatically fetches and displays:
-  - Repository data and statistics
-  - Tech stack analysis from all repos
-  - Coding activity metrics
-- **Email Integration** - Contact form powered by EmailJS
-- **Interactive Filtering** - Category-based filtering for books and projects
-
-## Tech Stack
-
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript
-- **APIs**: GitHub API, EmailJS
-- **Deployment**: GitHub Pages
-- **Design**: Mobile-first responsive design, CSS custom properties
+### Shared Platform Features
+- **Dark/Light Theme Persistence** — Zero-FOUC synchronous `<head>` theme restoration via `localStorage` (defaults to `dark`).
+- **3D Celestial Background** — Canvas starfield with parallax, warp velocity, gravitational spacetime well, and reduced-motion static frame support.
+- **Ambient Cockpit HUD** — Live Open-Meteo atmospheric telemetry + instant offline Julian lunar calculator injected via `js/components.js`.
+- **Animated Footer & Analytics** — Shared footer component, GoatCounter live visitor stats with `localStorage` fallback, and GA4 initialization.
 
 ## Project Structure
 
 ```
-portfolio/
-├── index.html          # Home page
-├── portfolio.html      # Work showcase
-├── books.html         # Book library
-├── coding.html        # GitHub projects
-├── contact.html       # Contact form
+portfolio-ghiridhar/
+├── index.html
+├── portfolio.html
+├── books.html
+├── coding.html
+├── contact.html
+├── package.json
 ├── css/
-│   ├── styles.css     # Global styles & theme variables
-│   ├── home.css       # Home page styles
-│   ├── portfolio.css  # Portfolio styles
-│   ├── books.css      # Book library styles
-│   ├── coding.css     # Coding page styles
-│   └── contact.css    # Contact form styles
+│   ├── styles.css           # Global tokens, navbar, HUD, footer, buttons, focus states
+│   ├── home.css             # Home page styles
+│   ├── portfolio.css        # Work, poetry, and lightbox styles
+│   ├── books.css            # E-Ink Desk, ledger, dossier, and quiz styles
+│   ├── coding.css           # GitHub stats, calendar, language bar, Tech Radar
+│   ├── contact.css          # Contact form and validation styles
+│   ├── physics.css          # Spring tilt and micro-interaction styles
+│   └── gallery3d.css        # 3D Three.js exhibition overlay styles
 ├── js/
-│   ├── main.js        # Theme toggle, mobile nav, smooth scroll
-│   ├── portfolio.js   # Portfolio gallery interactions
-│   ├── books.js       # Book filtering and display
-│   ├── github.js      # GitHub API integration
-│   └── contact.js     # Form validation & EmailJS
+│   ├── utils.js             # Logger, throttle/debounce, escapeHTML, sanitizeHttpUrl, createModalController
+│   ├── space-background.js  # Volumetric starfield canvas engine
+│   ├── components.js        # Shared Footer, Ambient HUD, and analytics injector
+│   ├── main.js              # Theme toggle, kinetic Sisyphus logo, quotes, poetry, stats, reveal animations
+│   ├── ambient.js           # Open-Meteo telemetry, Julian lunar math, NASA APOD widget
+│   ├── portfolio.js         # Work gallery toggle & accessible lightbox
+│   ├── gallery3d.js         # Three.js first-person 3D gallery room
+│   ├── books-data.js        # Book catalog, Open Library batch enricher, sync merger
+│   ├── books.js             # E-Ink desk, ledger filters, dossier modal, trivia quiz
+│   ├── github.js            # GitHub API integration, Language Footprint, Tech Radar
+│   ├── contact.js           # Form validation rules, EmailJS submit, copy email control
+│   └── physics.js           # Custom spring physics and dynamic MutationObserver tilt
+├── data/
+│   └── reading-progress.json # Live reading progress overlay synced from Xteink/CrossPoint
+├── scripts/
+│   └── sync-xteink.mjs      # Zero-dependency Node CLI to compute book hashes & update reading progress
+├── tests/
+│   └── run-tests.mjs        # Built-in Node unit, syntax, and static integrity tests
 └── assets/
-    └── images/        # Images and media
+    └── images/              # Profile image, SVG favicon, and artwork pieces
 ```
 
-## Configuration
+## Local Development & Verification
 
-### GitHub Integration
-Update `GITHUB_CONFIG` in `js/github.js`:
-```javascript
-const GITHUB_CONFIG = {
-    username: 'your-username',
-    maxRepos: 8
-};
-```
-
-### EmailJS Setup
-Update `EMAILJS_CONFIG` in `js/contact.js`:
-```javascript
-const EMAILJS_CONFIG = {
-    publicKey: 'YOUR_PUBLIC_KEY',
-    serviceID: 'YOUR_SERVICE_ID',
-    templateID: 'YOUR_TEMPLATE_ID'
-};
-```
-
-Get your credentials from [EmailJS Dashboard](https://dashboard.emailjs.com/).
-
-## Local Development
-
-1. Clone the repository
-2. Open `index.html` in a browser or use a local server
-3. Edit content in HTML files
-4. Modify styles in CSS files
-5. Update configuration as needed
-
-## Deployment
-
-### GitHub Pages
-
-1. Push your code to GitHub
-2. Go to your repository settings
-3. Navigate to **Pages** section
-4. Under **Source**, select `main` branch
-5. Click **Save**
-6. Your site will be live at `https://yourusername.github.io/repository-name`
-
-The site is automatically deployed on every push to the main branch.
+1. Clone the repository and open over a local HTTP server (required for `fetch('data/reading-progress.json')` and live API testing):
+   ```bash
+   python3 -m http.server 8000
+   ```
+2. Run the zero-dependency syntax, static integrity, and unit test suite:
+   ```bash
+   npm test
+   ```
+3. Sync local Xteink/CrossPoint reading progress:
+   ```bash
+   node scripts/sync-xteink.mjs update <bookId-or-kosyncHash> <42% | 0.42 | 180/464>
+   ```
 
 ## License
 
 Free to use for personal and commercial purposes.
-

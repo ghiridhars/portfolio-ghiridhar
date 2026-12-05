@@ -182,6 +182,10 @@
 }
 
 .calendar-day.level-1 {
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .calendar-day.level-1 {
     background-color: rgba(255, 255, 255, 0.45);
 }
 
@@ -254,6 +258,10 @@
 }
 
 .legend-square.level-1 {
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .legend-square.level-1 {
     background-color: rgba(255, 255, 255, 0.45);
 }
 
@@ -608,7 +616,7 @@
     font-size: 0.65rem;
     font-family: var(--font-mono, monospace);
     font-weight: 700;
-    color: #22c55e;
+    color: var(--text-dark);
     letter-spacing: 0.08em;
     padding: 0.15rem 0.5rem;
     border: 1px solid var(--border-color);
@@ -663,7 +671,7 @@
 }
 
 .radar-channel-btn.active .channel-dot {
-    background-color: #22c55e;
+    background-color: var(--bg-white);
 }
 
 .radar-feed {
@@ -758,7 +766,7 @@
 }
 
 .star-glyph {
-    color: #f59e0b;
+    color: var(--text-dark);
 }
 
 .radar-card-desc {

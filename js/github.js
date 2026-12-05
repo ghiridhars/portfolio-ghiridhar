@@ -239,7 +239,10 @@ function createProjectCard(repo) {
     const language = repo.language || 'Code';
     
     // Format description
-    const description = repo.description || 'No description available';
+    const description = escapeHTML(repo.description || 'No description available');
+    const displayName = escapeHTML((repo.name || '').replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()));
+    const safeRepoUrl = sanitizeHttpUrl(repo.html_url);
+    const safeHomepageUrl = repo.homepage ? sanitizeHttpUrl(repo.homepage) : '';
     
     // Create topics/tags
     const topics = repo.topics || [];
@@ -249,14 +252,14 @@ function createProjectCard(repo) {
         <div class="project-header">
             <h3 class="project-title">
                 <span class="folder-icon"><span class="material-symbols-sharp">folder</span></span>
-                ${repo.name.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                ${displayName}
             </h3>
             <div class="project-links">
-                <a href="${repo.html_url}" class="icon-link" aria-label="View code" target="_blank" rel="noopener noreferrer">
+                <a href="${safeRepoUrl}" class="icon-link" aria-label="View code" target="_blank" rel="noopener noreferrer">
                     <span>Code</span>
                 </a>
-                ${repo.homepage ? `
-                    <a href="${repo.homepage}" class="icon-link" aria-label="View live demo" target="_blank" rel="noopener noreferrer">
+                ${safeHomepageUrl && safeHomepageUrl !== '#' ? `
+                    <a href="${safeHomepageUrl}" class="icon-link" aria-label="View live demo" target="_blank" rel="noopener noreferrer">
                         <span>Demo</span>
                     </a>
                 ` : ''}
@@ -267,22 +270,22 @@ function createProjectCard(repo) {
         </p>
         <div class="project-tech">
             ${techTags.slice(0, 5).map(tag => 
-                `<span class="tech-tag">${tag}</span>`
+                `<span class="tech-tag">${escapeHTML(tag)}</span>`
             ).join('')}
         </div>
         <div class="project-stats">
             <span class="stat">
                 <span class="material-symbols-sharp">star</span>
-                ${repo.stargazers_count || 0}
+                ${Number(repo.stargazers_count) || 0}
             </span>
             <span class="stat">
                 <span class="material-symbols-sharp">fork_right</span>
-                ${repo.forks_count || 0}
+                ${Number(repo.forks_count) || 0}
             </span>
             ${repo.language ? `
                 <span class="stat">
                     <span class="language-dot" style="background-color: ${getLanguageColor(repo.language)}"></span>
-                    ${repo.language}
+                    ${escapeHTML(repo.language)}
                 </span>
             ` : ''}
         </div>
@@ -300,192 +303,6 @@ function createProjectCard(repo) {
 function getLanguageColor(language) {
     // Brutalist design: use theme-aware color instead of language-specific colors
     return 'var(--text-dark)';
-}
-
-/**
- * Get icon for technology
- * @param {string} tech - Technology name
- * @returns {string} Material Symbol icon name
- */
-function getTechIcon(tech) {
-    const iconMap = {
-        // Languages
-        'Java': 'coffee',
-        'JavaScript': 'code',
-        'TypeScript': 'code',
-        'Python': 'terminal',
-        'C++': 'memory',
-        'C': 'memory',
-        'Go': 'speed',
-        'Rust': 'shield',
-        'Ruby': 'diamond',
-        'PHP': 'code',
-        'Swift': 'phone_iphone',
-        'Kotlin': 'android',
-        'Dart': 'flutter',
-        'HTML': 'html',
-        'CSS': 'css',
-        'Shell': 'terminal',
-        
-        // Frameworks & Libraries
-        'Spring': 'spa',
-        'Spring Boot': 'spa',
-        'React': 'settings_ethernet',
-        'Vue': 'settings_ethernet',
-        'Angular': 'settings_ethernet',
-        'Django': 'terminal',
-        'Flask': 'science',
-        'Express': 'api',
-        'Node.js': 'hexagon',
-        'Next.js': 'settings_ethernet',
-        
-        // Databases
-        'MySQL': 'storage',
-        'PostgreSQL': 'database',
-        'MongoDB': 'storage',
-        'Redis': 'speed',
-        'SQLite': 'database',
-        
-        // Tools & Platforms
-        'Docker': 'deployed_code',
-        'Kubernetes': 'hub',
-        'AWS': 'cloud',
-        'Azure': 'cloud',
-        'GCP': 'cloud',
-        'Git': 'account_tree',
-        'GitHub': 'account_tree',
-        'CI/CD': 'integration_instructions',
-        'REST API': 'api',
-        'GraphQL': 'api',
-        'Microservices': 'hub',
-        'Testing': 'science',
-        'JUnit': 'science',
-        'Jest': 'science',
-        'Hibernate': 'transform',
-        'JPA': 'transform',
-    };
-    
-    return iconMap[tech] || 'code';
-}
-
-/**
- * Update tech stack section based on repository data
- * @param {Array} repos - Array of repository objects
- */
-function updateTechStack(repos) {
-    const techGrid = document.querySelector('.tech-grid');
-    if (!techGrid) {
-        logger.warn('⚠️ Tech grid not found');
-        return;
-    }
-    
-    // Collect all technologies from repos
-    const techSet = new Set();
-    
-    repos.forEach(repo => {
-        // Add primary language
-        if (repo.language) {
-            techSet.add(repo.language);
-            logger.log(`📌 Language from ${repo.name}:`, repo.language);
-        }
-        
-        // Add topics (GitHub tags)
-        if (repo.topics && Array.isArray(repo.topics)) {
-            logger.log(`📌 Topics from ${repo.name}:`, repo.topics);
-            repo.topics.forEach(topic => {
-                // Capitalize first letter and convert to readable format
-                const formattedTopic = formatTechName(topic);
-                techSet.add(formattedTopic);
-            });
-        }
-    });
-    
-    // Convert to array and sort alphabetically
-    const technologies = Array.from(techSet).sort();
-    
-    logger.log(`🔧 Total unique technologies found:`, technologies.length);
-    logger.log(`🔧 Technologies:`, technologies);
-    
-    if (technologies.length === 0) {
-        logger.warn('⚠️ No technologies found in repositories');
-        return;
-    }
-    
-    // Clear existing tech items
-    techGrid.innerHTML = '';
-    
-    // Create tech items from detected technologies
-    technologies.forEach(tech => {
-        const techItem = createTechItem(tech);
-        techGrid.appendChild(techItem);
-    });
-    
-    logger.log(`✅ ${technologies.length} technologies displayed in tech grid`);
-}
-
-/**
- * Format technology name for display
- * @param {string} name - Raw technology name
- * @returns {string} Formatted name
- */
-function formatTechName(name) {
-    // Handle special cases
-    const specialCases = {
-        'javascript': 'JavaScript',
-        'typescript': 'TypeScript',
-        'nodejs': 'Node.js',
-        'nextjs': 'Next.js',
-        'postgresql': 'PostgreSQL',
-        'mongodb': 'MongoDB',
-        'graphql': 'GraphQL',
-        'rest-api': 'REST API',
-        'restful-api': 'REST API',
-        'springboot': 'Spring Boot',
-        'spring-boot': 'Spring Boot',
-        'microservices': 'Microservices',
-        'docker': 'Docker',
-        'kubernetes': 'Kubernetes',
-        'aws': 'AWS',
-        'gcp': 'GCP',
-        'azure': 'Azure',
-        'ci-cd': 'CI/CD',
-        'mysql': 'MySQL',
-        'html5': 'HTML',
-        'css3': 'CSS',
-    };
-    
-    const lowerName = name.toLowerCase();
-    
-    if (specialCases[lowerName]) {
-        return specialCases[lowerName];
-    }
-    
-    // Capitalize first letter of each word
-    return name
-        .split('-')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
-}
-
-/**
- * Create a tech item element
- * @param {string} tech - Technology name
- * @returns {HTMLElement} Tech item element
- */
-function createTechItem(tech) {
-    const div = document.createElement('div');
-    div.className = 'tech-item';
-    
-    const icon = getTechIcon(tech);
-    
-    div.innerHTML = `
-        <span class="tech-icon">
-            <span class="material-symbols-sharp">${icon}</span>
-        </span>
-        <h4>${tech}</h4>
-    `;
-    
-    return div;
 }
 
 /**
@@ -755,8 +572,8 @@ function showErrorState(message) {
     if (projectsList) {
         projectsList.innerHTML = `
             <div class="error-state">
-                <span class="material-symbols-sharp" style="font-size: 3rem; color: var(--error-color, #dc2626)">error</span>
-                <p>${message}</p>
+                <span class="material-symbols-sharp" style="font-size: 3rem; color: var(--error-color)">error</span>
+                <p>${escapeHTML(message)}</p>
                 <p class="error-hint">Showing cached data or please try refreshing the page.</p>
             </div>
         `;
@@ -806,9 +623,8 @@ async function initGitHub() {
         // Build contribution calendar (render 30-day grid even when events array is empty)
         buildContributionCalendar(Array.isArray(eventsData) ? eventsData : []);
         
-        // Update tech stack & language distribution based on ALL repositories
+        // Render GitHub language distribution across ALL repositories
         if (allReposData && allReposData.length > 0) {
-            updateTechStack(allReposData);
             renderLanguageBreakdown(allReposData);
         }
         
@@ -1054,30 +870,38 @@ function renderRadarCards(items) {
         return;
     }
 
-    feed.innerHTML = items.map((repo, idx) => `
+    feed.innerHTML = items.map((repo, idx) => {
+        const safeUrl = sanitizeHttpUrl(repo.url);
+        const safeName = escapeHTML(repo.name);
+        const safeDesc = escapeHTML(repo.description);
+        const safeLang = escapeHTML(repo.language);
+        const starsNum = Number(repo.stars) || 0;
+        const starsLabel = starsNum >= 1000 ? `${(starsNum / 1000).toFixed(1)}k` : String(starsNum);
+        const safeTopics = Array.isArray(repo.topics)
+            ? repo.topics.map(t => `<span class="radar-topic-tag">${escapeHTML(t)}</span>`).join('')
+            : '';
+        return `
         <article class="radar-card" style="animation-delay: ${idx * 0.06}s">
             <div class="radar-card-header">
-                <a href="${repo.url}" target="_blank" rel="noopener noreferrer" class="radar-repo-title">
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="radar-repo-title">
                     <span class="material-symbols-sharp radar-card-icon">terminal</span>
-                    <span class="radar-repo-name">${repo.name}</span>
+                    <span class="radar-repo-name">${safeName}</span>
                     <span class="radar-external-icon">↗</span>
                 </a>
-                <span class="radar-stars" title="${repo.stars.toLocaleString()} stargazers">
-                    <span class="star-glyph">★</span> ${(repo.stars >= 1000 ? (repo.stars / 1000).toFixed(1) + 'k' : repo.stars)}
+                <span class="radar-stars" title="${starsNum.toLocaleString()} stargazers">
+                    <span class="star-glyph">★</span> ${starsLabel}
                 </span>
             </div>
-            <p class="radar-card-desc">${repo.description}</p>
+            <p class="radar-card-desc">${safeDesc}</p>
             <div class="radar-card-footer">
-                <div class="radar-topics">
-                    ${repo.topics.map(t => `<span class="radar-topic-tag">${t}</span>`).join('')}
-                </div>
+                <div class="radar-topics">${safeTopics}</div>
                 <div class="radar-meta-item">
                     <span class="radar-lang-dot"></span>
-                    <span class="radar-lang-text">${repo.language}</span>
+                    <span class="radar-lang-text">${safeLang}</span>
                 </div>
             </div>
-        </article>
-    `).join('');
+        </article>`;
+    }).join('');
 }
 
 /**

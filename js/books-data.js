@@ -391,3 +391,14 @@ function mergeReadingProgress(books, syncData) {
         return item;
     });
 }
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        BOOKS_DATA,
+        CATEGORY_LABELS,
+        STATUS_LABELS,
+        READING_SYNC_CONFIG,
+        getOpenLibraryCover,
+        mergeReadingProgress
+    };
+}

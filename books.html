@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="My personal book library and reading list">
+    <meta name="description" content="Personal book archive, E-Ink reading desk, CrossPoint telemetry, and literary trivia by Ghiridhar S.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Librī — Ghiridhar S">
+    <meta property="og:description" content="Personal book archive, E-Ink reading desk, CrossPoint telemetry, and literary trivia.">
     <title>Librī — Ghiridhar S</title>
+    <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark');}catch(_){document.documentElement.setAttribute('data-theme','dark');}})();</script>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
@@ -172,18 +176,18 @@
                             </div>
                             <div class="ledger-filter-bar">
                                 <div class="status-filters" role="group" aria-label="Filter by status">
-                                    <button class="filter-btn active" data-filter="all">All</button>
-                                    <button class="filter-btn" data-filter="currently-reading">Reading</button>
-                                    <button class="filter-btn" data-filter="finished">Finished</button>
-                                    <button class="filter-btn" data-filter="want-to-read">Queue</button>
+                                    <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+                                    <button class="filter-btn" data-filter="currently-reading" aria-pressed="false">Reading</button>
+                                    <button class="filter-btn" data-filter="finished" aria-pressed="false">Finished</button>
+                                    <button class="filter-btn" data-filter="want-to-read" aria-pressed="false">Queue</button>
                                 </div>
                                 <div class="book-filters" role="group" aria-label="Filter by category">
-                                    <button class="filter-btn active" data-filter="all">All</button>
-                                    <button class="filter-btn" data-filter="tech">Tech</button>
-                                    <button class="filter-btn" data-filter="fiction">Fiction</button>
-                                    <button class="filter-btn" data-filter="philosophy">Philosophy</button>
-                                    <button class="filter-btn" data-filter="business">Business</button>
-                                    <button class="filter-btn" data-filter="personal">Personal</button>
+                                    <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+                                    <button class="filter-btn" data-filter="tech" aria-pressed="false">Tech</button>
+                                    <button class="filter-btn" data-filter="fiction" aria-pressed="false">Fiction</button>
+                                    <button class="filter-btn" data-filter="philosophy" aria-pressed="false">Philosophy</button>
+                                    <button class="filter-btn" data-filter="business" aria-pressed="false">Business</button>
+                                    <button class="filter-btn" data-filter="personal" aria-pressed="false">Personal</button>
                                 </div>
                             </div>
                         </div>
@@ -268,7 +272,7 @@
                                         <!-- Answer buttons inserted here -->
                                     </div>
 
-                                    <div class="trivia-feedback hidden" id="triviaFeedback">
+                                    <div class="trivia-feedback hidden" id="triviaFeedback" role="status" aria-live="polite">
                                         <p class="feedback-text" id="feedbackText"></p>
                                         <button class="trivia-btn-secondary" id="nextQuestionBtn">Next Question</button>
                                     </div>
