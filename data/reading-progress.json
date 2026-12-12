@@ -1,6 +1,6 @@
 {
-  "syncedAt": "2026-12-12T02:35:58.597Z",
-  "source": "xteink-crosspoint-sd",
+  "syncedAt": "2026-12-12T03:31:43.000Z",
+  "source": "xteink-crosspoint-gha",
   "books": {
     "4666703e9a8df853c465eeabe6278c5c": {
       "percentage": 0.0039,
@@ -21,6 +21,16 @@
       "percentage": 0.0003,
       "updatedAt": "2026-01-01T00:00:00.000Z",
       "device": "Xteink X4 Pro (CrossPoint)"
+    },
+    "7ba20482a54dea4a92a97f9982a0666f": {
+      "percentage": 0.0101,
+      "updatedAt": "2026-12-12T03:31:43.000Z",
+      "device": "Xteink X4 Pro (CrossPoint)",
+      "readingSeconds": 11,
+      "sessions": 1
     }
-  }
+  },
+  "processedEventIds": [
+    "7be01f76-1"
+  ]
 }
