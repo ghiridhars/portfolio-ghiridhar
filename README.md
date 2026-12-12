@@ -69,7 +69,7 @@ portfolio-ghiridhar/
    ```bash
    npm test
    ```
-3. Sync local Xteink/CrossPoint reading progress:
+3. Sync local Xteink/CrossPoint reading progress (see [docs/xteink-sync.md](docs/xteink-sync.md)):
    ```bash
    node scripts/sync-xteink.mjs update <bookId-or-kosyncHash> <42% | 0.42 | 180/464>
    ```

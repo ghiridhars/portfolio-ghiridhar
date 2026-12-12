@@ -1,0 +1,70 @@
+name: Sync Xteink X4 Pro Reading Progress
+
+on:
+  workflow_dispatch:
+    inputs:
+      document:
+        description: '32-char CrossPoint/KOReader partial-MD5 hash (or numeric book ID)'
+        required: true
+        type: string
+      progress_bp:
+        description: 'Whole-book progress in basis points (0..10000) or explicit percentage (e.g. 42.5%)'
+        required: true
+        type: string
+      duration_seconds:
+        description: 'Active reading duration in seconds'
+        required: false
+        default: '0'
+        type: string
+      event_ts:
+        description: 'Unix epoch timestamp when the reading session fired'
+        required: false
+        default: ''
+        type: string
+      event_id:
+        description: 'Unique CrossPoint outbox event ID for at-least-once deduplication'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: sync-xteink-reading-progress
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-reading-progress:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Ingest Xteink CrossPoint reading session
+        env:
+          SYNC_DOCUMENT: ${{ inputs.document }}
+          SYNC_PROGRESS_BP: ${{ inputs.progress_bp }}
+          SYNC_DURATION_SECONDS: ${{ inputs.duration_seconds }}
+          SYNC_EVENT_TS: ${{ inputs.event_ts }}
+          SYNC_EVENT_ID: ${{ inputs.event_id }}
+        run: node scripts/sync-xteink.mjs ingest-event
+
+      - name: Verify portfolio integrity and tests
+        run: npm test
+
+      - name: Commit and push updated reading progress
+        run: |
+          if git diff --quiet data/reading-progress.json; then
+            echo "No changes to data/reading-progress.json; skipping commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/reading-progress.json
+          git commit -m "chore(books): sync Xteink X4 Pro reading progress"
+          git pull --rebase origin main
+          git push origin main

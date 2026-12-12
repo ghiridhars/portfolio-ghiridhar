@@ -7,7 +7,7 @@ A beginner-friendly portfolio website built with fundamental web technologies to
 - HTML5
 - CSS3
 - Vanilla JavaScript
-- Netlify for deployment
+- GitHub Pages for deployment
 
 ## Project Structure
 - index.html - Home/About page

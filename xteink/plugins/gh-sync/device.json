@@ -1,0 +1,28 @@
+{
+  "title": "Portfolio GitHub Sync",
+  "description": "Syncs reading sessions to portfolio-ghiridhar on sleep",
+  "token": {
+    "file": "token.json",
+    "path": "token"
+  },
+  "config": {
+    "file": "config.json"
+  },
+  "events": {
+    "reader.session": {
+      "connect": true,
+      "request": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/{cfg.repo}/actions/workflows/{cfg.workflow}/dispatches",
+        "headers": {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer {token}",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"ref\":\"{cfg.branch}\",\"inputs\":{\"document\":\"{event.document}\",\"progress_bp\":\"{event.end_progress_bp}\",\"duration_seconds\":\"{event.duration_seconds}\",\"event_ts\":\"{event.ts}\",\"event_id\":\"{event.id}\"}}"
+      },
+      "toast": "Synced portfolio progress"
+    }
+  }
+}

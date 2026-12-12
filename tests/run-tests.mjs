@@ -1,10 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import {
+    parseProgress,
+    parseBasisPointsOrPercent,
+    computePartialMd5,
+    murmur2_32,
+    decodeCrosspointProgress,
+    cmdUpdate,
+    cmdIngestEvent,
+    cmdDeploySd,
+    cmdSetToken
+} from '../scripts/sync-xteink.mjs';
 
 const require = createRequire(import.meta.url);
 const __filename = fileURLToPath(import.meta.url);
@@ -141,14 +154,16 @@ test('books-data.js mergeReadingProgress merges IDs, hashes, percentages, and au
     const sampleBooks = [
         { id: 10, title: 'By ID', status: 'currently-reading', pages: 400, pagesRead: 50, kosyncHash: '' },
         { id: 11, title: 'By Hash', status: 'currently-reading', pages: 200, pagesRead: 0, kosyncHash: 'abc123' },
-        { id: 12, title: 'Queued', status: 'want-to-read', pages: 300, kosyncHash: '' }
+        { id: 12, title: 'Queued', status: 'want-to-read', pages: 300, kosyncHash: '' },
+        { id: 13, title: 'Started on X4', status: 'want-to-read', pages: 250, kosyncHash: 'def456' }
     ];
 
     const syncData = {
         syncedAt: '2026-12-04T12:00:00Z',
         books: {
             '10': { percentage: 0.5, device: 'Xteink' },
-            'abc123': { percentage: READING_SYNC_CONFIG.autoFinishThreshold, pagesRead: 197, updatedAt: '2026-12-04T15:00:00Z' }
+            'abc123': { percentage: READING_SYNC_CONFIG.autoFinishThreshold, pagesRead: 197, updatedAt: '2026-12-04T15:00:00Z' },
+            'def456': { percentage: 0.12, updatedAt: '2026-12-05T10:00:00Z', device: 'Xteink X4 Pro (CrossPoint)' }
         }
     };
 
@@ -162,7 +177,12 @@ test('books-data.js mergeReadingProgress merges IDs, hashes, percentages, and au
     assert.equal(merged[1].pagesRead, 197);
     assert.equal(merged[1].lastSyncedAt, '2026-12-04T15:00:00Z');
 
+    assert.equal(merged[2].status, 'want-to-read');
     assert.equal(merged[2].progressPct, null);
+
+    assert.equal(merged[3].status, 'currently-reading');
+    assert.equal(merged[3].progressPct, 12);
+    assert.equal(merged[3].pagesRead, 30);
 });
 
 test('contact.js validateForm validates shared rules consistently', () => {
@@ -183,4 +203,236 @@ test('contact.js validateForm validates shared rules consistently', () => {
         message: 'Short'
     });
     assert.equal(invalidErrors.length, 4);
+});
+
+test('sync-xteink.mjs parseProgress handles %, decimals, page ratios, and invalid inputs', () => {
+    assert.deepEqual(parseProgress('42%'), { percentage: 0.42, pagesRead: null });
+    assert.deepEqual(parseProgress('0%'), { percentage: 0, pagesRead: null });
+    assert.deepEqual(parseProgress('100%'), { percentage: 1, pagesRead: null });
+    assert.deepEqual(parseProgress('0.42'), { percentage: 0.42, pagesRead: null });
+    assert.deepEqual(parseProgress('42'), { percentage: 0.42, pagesRead: null });
+    assert.deepEqual(parseProgress('180/464'), { percentage: 0.3879, pagesRead: 180 });
+    assert.deepEqual(parseProgress('500/464'), { percentage: 1, pagesRead: 500 });
+
+    assert.equal(parseProgress(''), null);
+    assert.equal(parseProgress('-5%'), null);
+    assert.equal(parseProgress('105%'), null);
+    assert.equal(parseProgress('10/0'), null);
+    assert.equal(parseProgress('abc'), null);
+});
+
+test('sync-xteink.mjs computePartialMd5 and cmdUpdate persist valid reading progress', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xteink-test-'));
+    try {
+        const sampleFile = path.join(tmpDir, 'sample.epub');
+        const payloadBytes = Buffer.alloc(2048, 'a');
+        fs.writeFileSync(sampleFile, payloadBytes);
+
+        const expectedMd5 = crypto.createHash('md5').update(payloadBytes).digest('hex');
+        assert.equal(computePartialMd5(sampleFile), expectedMd5);
+
+        const progressPath = path.join(tmpDir, 'reading-progress.json');
+        cmdUpdate('2', '180/464', progressPath);
+        cmdUpdate('abc123', '75%', progressPath);
+
+        const saved = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+        assert.equal(saved.source, 'xteink-crosspoint');
+        assert.ok(saved.syncedAt);
+        assert.equal(saved.books['2'].percentage, 0.3879);
+        assert.equal(saved.books['2'].pagesRead, 180);
+        assert.equal(saved.books['abc123'].percentage, 0.75);
+        assert.equal('pagesRead' in saved.books['abc123'], false);
+    } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+});
+
+test('sync-xteink.mjs CLI --help exits cleanly with usage instructions', () => {
+    const stdout = execFileSync(
+        process.execPath,
+        [path.join(REPO_ROOT, 'scripts', 'sync-xteink.mjs'), '--help'],
+        { encoding: 'utf8' }
+    );
+    assert.match(stdout, /node scripts\/sync-xteink\.mjs update/);
+    assert.match(stdout, /node scripts\/sync-xteink\.mjs hash/);
+    assert.match(stdout, /node scripts\/sync-xteink\.mjs scan/);
+    assert.match(stdout, /node scripts\/sync-xteink\.mjs sync-sd/);
+    assert.match(stdout, /node scripts\/sync-xteink\.mjs ingest-event/);
+    assert.match(stdout, /node scripts\/sync-xteink\.mjs deploy-sd/);
+});
+
+test('sync-xteink.mjs murmur2_32 and decodeCrosspointProgress match CrossPoint 2.0 binary layout', () => {
+    assert.equal(
+        murmur2_32('/Pushed Books/1984 - Classic Novels and Literature.epub - George Orwell.epub'),
+        2884122570
+    );
+    assert.equal(
+        murmur2_32('/Pushed Books/To Kill A Mockingbird - Harper Lee.epub'),
+        3494253440
+    );
+
+    // Build synthetic book.bin with 2 spine entries (cumSizes: 1000, 3000)
+    const href0 = Buffer.from('ch0.xhtml', 'utf8');
+    const href1 = Buffer.from('ch1.xhtml', 'utf8');
+    const lutOffset = 9;
+    const entry0Offset = lutOffset + 8; // 2 uint32 LUT entries
+    const entry0Size = 4 + href0.length + 4 + 2;
+    const entry1Offset = entry0Offset + entry0Size;
+    const entry1Size = 4 + href1.length + 4 + 2;
+
+    const bookBin = Buffer.alloc(entry1Offset + entry1Size);
+    bookBin.writeUInt8(10, 0);
+    bookBin.writeUInt32LE(lutOffset, 1);
+    bookBin.writeUInt16LE(2, 5);
+    bookBin.writeUInt16LE(0, 7);
+    bookBin.writeUInt32LE(entry0Offset, lutOffset);
+    bookBin.writeUInt32LE(entry1Offset, lutOffset + 4);
+
+    bookBin.writeUInt32LE(href0.length, entry0Offset);
+    href0.copy(bookBin, entry0Offset + 4);
+    bookBin.writeUInt32LE(1000, entry0Offset + 4 + href0.length);
+
+    bookBin.writeUInt32LE(href1.length, entry1Offset);
+    href1.copy(bookBin, entry1Offset + 4);
+    bookBin.writeUInt32LE(3000, entry1Offset + 4 + href1.length);
+
+    // spine 1, page 5 of 10 => (1000 + 0.5 * 2000) / 3000 = 2000/3000 = 0.6667
+    const progressBin = Buffer.alloc(6);
+    progressBin.writeUInt16LE(1, 0);
+    progressBin.writeUInt16LE(5, 2);
+    progressBin.writeUInt16LE(10, 4);
+
+    const decoded = decodeCrosspointProgress(bookBin, progressBin);
+    assert.deepEqual(decoded, {
+        version: 10,
+        spineIdx: 1,
+        spineCount: 2,
+        page: 5,
+        total: 10,
+        percentage: 0.6667
+    });
+});
+
+test('sync-xteink.mjs cmdIngestEvent handles basis points, percents, dedupe, and invalid inputs', () => {
+    assert.equal(parseBasisPointsOrPercent('5342'), 0.5342);
+    assert.equal(parseBasisPointsOrPercent('50'), 0.005);
+    assert.equal(parseBasisPointsOrPercent('42.5%'), 0.425);
+    assert.equal(parseBasisPointsOrPercent('10001'), null);
+    assert.equal(parseBasisPointsOrPercent('abc'), null);
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xteink-ingest-'));
+    const prevExitCode = process.exitCode;
+    try {
+        const progressPath = path.join(tmpDir, 'reading-progress.json');
+        const hash = '4666703e9a8df853c465eeabe6278c5c';
+
+        const r1 = cmdIngestEvent({
+            document: hash.toUpperCase(),
+            progressBp: '5342',
+            durationSeconds: '120',
+            eventTs: '1765500000',
+            eventId: 'evt-001'
+        }, progressPath);
+        assert.equal(r1.ok, true);
+        assert.equal(r1.duplicate, false);
+
+        const rDup = cmdIngestEvent({
+            document: hash,
+            progressBp: '6000',
+            durationSeconds: '90',
+            eventTs: '1765500500',
+            eventId: 'evt-001'
+        }, progressPath);
+        assert.equal(rDup.ok, true);
+        assert.equal(rDup.duplicate, true);
+
+        const r2 = cmdIngestEvent({
+            document: hash,
+            progressBp: '62.5%',
+            durationSeconds: '60',
+            eventTs: '1765501000',
+            eventId: 'evt-002'
+        }, progressPath);
+        assert.equal(r2.ok, true);
+
+        const saved = JSON.parse(fs.readFileSync(progressPath, 'utf8'));
+        assert.equal(saved.source, 'xteink-crosspoint-gha');
+        assert.equal(saved.books[hash].percentage, 0.625);
+        assert.equal(saved.books[hash].readingSeconds, 180);
+        assert.equal(saved.books[hash].sessions, 2);
+        assert.deepEqual(saved.processedEventIds, ['evt-001', 'evt-002']);
+
+        const rBad = cmdIngestEvent({
+            document: 'not-a-valid-hash!',
+            progressBp: '500'
+        }, progressPath);
+        assert.equal(rBad.ok, false);
+    } finally {
+        process.exitCode = prevExitCode;
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+});
+
+test('sync-xteink.mjs cmdDeploySd and cmdSetToken install plugin, back up settings, and protect tokens', () => {
+    const tmpSd = fs.mkdtempSync(path.join(os.tmpdir(), 'xteink-sd-'));
+    try {
+        const cpDir = path.join(tmpSd, '.crosspoint');
+        fs.mkdirSync(cpDir, { recursive: true });
+        fs.writeFileSync(
+            path.join(cpDir, 'settings.json'),
+            JSON.stringify({ pluginsEnabled: 0, clockUtcOffsetQ: 48, frontlightWarmth: 46 }),
+            'utf8'
+        );
+
+        const first = cmdDeploySd(tmpSd);
+        assert.equal(first.createdPlaceholderToken, true);
+        assert.equal(first.createdBackup, true);
+        assert.equal(fs.existsSync(path.join(cpDir, 'settings.backup.json')), true);
+
+        const merged = JSON.parse(fs.readFileSync(path.join(cpDir, 'settings.json'), 'utf8'));
+        assert.equal(merged.pluginsEnabled, 1);
+        assert.equal(merged.sleepScreen, 3);
+        assert.equal(merged.sdFontFamilyName, 'Literata');
+        assert.equal(merged.clockUtcOffsetQ, 48);
+        assert.equal(merged.frontlightWarmth, 46);
+
+        cmdSetToken('github_pat_example_secret_value', tmpSd);
+        const tokenObj = JSON.parse(
+            fs.readFileSync(path.join(cpDir, 'plugins', 'gh-sync', 'token.json'), 'utf8')
+        );
+        assert.equal(tokenObj.token, 'github_pat_example_secret_value');
+
+        // Re-running deploy-sd must preserve existing token.json and original backup
+        const second = cmdDeploySd(tmpSd);
+        assert.equal(second.createdPlaceholderToken, false);
+        assert.equal(second.createdBackup, false);
+        const tokenAfter = JSON.parse(
+            fs.readFileSync(path.join(cpDir, 'plugins', 'gh-sync', 'token.json'), 'utf8')
+        );
+        assert.equal(tokenAfter.token, 'github_pat_example_secret_value');
+    } finally {
+        fs.rmSync(tmpSd, { recursive: true, force: true });
+    }
+});
+
+test('CrossPoint gh-sync plugin manifest conforms to firmware path, event, and workflow contracts', () => {
+    const pluginName = 'gh-sync';
+    const sdPluginDir = `/.crosspoint/plugins/${pluginName}`;
+    assert.ok(Buffer.byteLength(pluginName, 'utf8') < 24, 'Plugin folder name must be < 24 bytes');
+    assert.ok(Buffer.byteLength(sdPluginDir, 'utf8') < 64, 'Plugin SD path must be < 64 bytes');
+
+    const device = JSON.parse(
+        fs.readFileSync(path.join(REPO_ROOT, 'xteink', 'plugins', pluginName, 'device.json'), 'utf8')
+    );
+    const config = JSON.parse(
+        fs.readFileSync(path.join(REPO_ROOT, 'xteink', 'plugins', pluginName, 'config.json'), 'utf8')
+    );
+
+    assert.equal(device.events['reader.session'].connect, true);
+    assert.equal(device.events['reader.session'].request.method, 'POST');
+    assert.equal(device.events['reader.session'].request.body.includes('{event.book}'), false);
+    assert.equal(device.events['reader.session'].request.body.includes('{event.document}'), true);
+
+    const workflowPath = path.join(REPO_ROOT, '.github', 'workflows', config.workflow);
+    assert.ok(fs.existsSync(workflowPath), `Expected matching GitHub workflow at ${workflowPath}`);
 });

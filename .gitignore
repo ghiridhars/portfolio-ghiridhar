@@ -25,3 +25,9 @@ npm-debug.log*
 .env
 .env.local
 .env.*.local
+
+# Xteink / CrossPoint device secrets & local artifacts
+**/token.json
+*.backup.json
+xteink/fonts/
+

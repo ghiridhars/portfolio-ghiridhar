@@ -1,0 +1,5 @@
+{
+  "title": "Portfolio GitHub Sync",
+  "description": "Syncs X4 Pro reading sessions to portfolio-ghiridhar via GitHub Actions",
+  "version": "1.0.0"
+}

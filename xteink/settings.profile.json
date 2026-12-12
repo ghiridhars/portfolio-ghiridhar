@@ -1,0 +1,12 @@
+{
+  "pluginsEnabled": 1,
+  "sleepScreen": 3,
+  "sleepScreenCoverMode": 0,
+  "quickResumeSleepScreen": 0,
+  "hyphenationEnabled": 1,
+  "lineHeight": 2,
+  "fontSize": 14,
+  "sdFontFamilyName": "Literata",
+  "longPressButtonBehavior": 1,
+  "shortPwrBtn": 1
+}
