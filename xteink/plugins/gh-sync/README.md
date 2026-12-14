@@ -1,17 +1,25 @@
 # Portfolio GitHub Sync
 
-Automatically pushes Xteink X4 Pro reading progress to
-ghiridhars/portfolio-ghiridhar via GitHub Actions.
+Pushes Xteink X4 Pro reading progress to
+ghiridhars/portfolio-ghiridhar via GitHub Actions - only when
+you ask it to.
 
 ## How it works
 
-1. While you read offline, CrossPoint records active reading
-   sessions (>= 10s dwell) into events.jsonl inside this folder.
-2. When you put the device to sleep with Wi-Fi in range and
-   battery >= 20%, CrossPoint wakes Wi-Fi briefly and dispatches
-   the sync-xteink.yml workflow with your book hash and progress.
+1. While you read, CrossPoint records active reading sessions
+   (>= 10s of page dwell across forward page turns) into
+   events.jsonl inside this folder. Sleeping the device does NOT
+   turn on Wi-Fi or contact GitHub.
+2. When you want to publish, open any book, tap the center of
+   the page, then More -> Sync Progress. CrossPoint joins your
+   saved Wi-Fi network and sends every queued session.
+   (Joining Wi-Fi via File Transfer -> Join Network also sends
+   the queue.)
 3. GitHub Actions updates data/reading-progress.json on main and
-   GitHub Pages publishes your updated reading desk automatically.
+   GitHub Pages publishes your updated reading desk.
+
+Tip: Settings -> Controls -> Home Button can bind Double-Tap or
+Long-Press to Sync Progress for a one-gesture sync.
 
 ## Token setup & rotation
 

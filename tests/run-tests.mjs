@@ -185,16 +185,22 @@ test('books-data.js mergeReadingProgress merges IDs, hashes, percentages, and au
     assert.equal(merged[3].pagesRead, 30);
 });
 
-test('contact.js validateForm validates shared rules consistently', () => {
-    const { validateForm } = require(path.join(REPO_ROOT, 'js', 'contact.js'));
+test('contact.js validateForm, formatPlainMessage, and buildMailtoHref work cleanly', () => {
+    const {
+        CANONICAL_EMAIL,
+        validateForm,
+        formatPlainMessage,
+        buildMailtoHref
+    } = require(path.join(REPO_ROOT, 'js', 'contact.js'));
 
-    const validErrors = validateForm({
+    const sample = {
         name: '  Ghiridhar S ',
         email: '  test@example.com ',
-        subject: 'Hello world',
-        message: 'This message has enough characters.'
-    });
-    assert.deepEqual(validErrors, []);
+        subject: 'Hello & Welcome?',
+        message: 'Line 1\nLine 2 with plenty of chars.'
+    };
+
+    assert.deepEqual(validateForm(sample), []);
 
     const invalidErrors = validateForm({
         name: 'A',
@@ -203,6 +209,35 @@ test('contact.js validateForm validates shared rules consistently', () => {
         message: 'Short'
     });
     assert.equal(invalidErrors.length, 4);
+
+    const draft = formatPlainMessage(sample);
+    assert.match(draft, new RegExp(`^To: ${CANONICAL_EMAIL}`));
+    assert.match(draft, /Subject: Hello & Welcome\?/);
+    assert.match(draft, /Line 1\nLine 2 with plenty of chars\./);
+    assert.match(draft, /Ghiridhar S \(test@example\.com\)$/);
+
+    const mailto = buildMailtoHref(sample);
+    assert.ok(mailto.startsWith(`mailto:${CANONICAL_EMAIL}?subject=`));
+    assert.ok(mailto.includes('Hello%20%26%20Welcome%3F'), 'Encodes spaces as %20 and escapes &/?');
+    assert.ok(!mailto.includes('+'), 'Does not use + for spaces in mailto URI');
+    assert.ok(mailto.includes('Line%201%0ALine%202'));
+});
+
+test('Removed integrations (Tech Radar, NASA APOD, EmailJS) have no remnants in app files', () => {
+    const forbidden = ['tech-radar-section', 'TECH_RADAR_CONFIG', 'api.nasa.gov', 'apod-section', 'emailjs'];
+    for (const relDir of ['.', 'css', 'js']) {
+        const dirPath = path.join(REPO_ROOT, relDir);
+        for (const file of fs.readdirSync(dirPath)) {
+            if (!/\.(html|css|js)$/.test(file)) continue;
+            const content = fs.readFileSync(path.join(dirPath, file), 'utf8');
+            for (const token of forbidden) {
+                assert.ok(
+                    !content.toLowerCase().includes(token.toLowerCase()),
+                    `Unexpected removed integration reference "${token}" in ${path.posix.join(relDir, file)}`
+                );
+            }
+        }
+    }
 });
 
 test('sync-xteink.mjs parseProgress handles %, decimals, page ratios, and invalid inputs', () => {
@@ -428,7 +463,8 @@ test('CrossPoint gh-sync plugin manifest conforms to firmware path, event, and w
         fs.readFileSync(path.join(REPO_ROOT, 'xteink', 'plugins', pluginName, 'config.json'), 'utf8')
     );
 
-    assert.equal(device.events['reader.session'].connect, true);
+    // Manual-only sync: sessions queue offline until the user taps Sync Progress.
+    assert.equal(device.events['reader.session'].connect, false);
     assert.equal(device.events['reader.session'].request.method, 'POST');
     assert.equal(device.events['reader.session'].request.body.includes('{event.book}'), false);
     assert.equal(device.events['reader.session'].request.body.includes('{event.document}'), true);

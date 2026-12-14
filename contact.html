@@ -26,9 +26,6 @@
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/contact.css">
     <link rel="stylesheet" href="css/physics.css">
-    
-    <!-- EmailJS SDK -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body>
     <!-- Skip to main content for accessibility -->
@@ -158,7 +155,11 @@
                             ></textarea>
                         </div>
                         
-                        <button type="submit" class="btn btn-primary">Send Message</button>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Compose Email →</button>
+                            <button type="button" class="btn btn-secondary" id="copyDraftBtn">Copy Draft</button>
+                        </div>
+                        <p class="form-note">Opens your default mail app with a pre-filled draft, or copy the formatted message directly.</p>
                         
                         <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
                     </form>

@@ -1,28 +1,8 @@
 // ========================================
 // CONTACT PAGE JAVASCRIPT
-// Handles form validation and submission with EmailJS
+// Native mailto: draft composer, validation, and clipboard fallback
 // Requires: utils.js (for logger)
 // ========================================
-
-// EmailJS Configuration
-// TODO: Replace these with your actual EmailJS credentials after setup
-const EMAILJS_CONFIG = {
-    publicKey: '2ZeOdZUj2HpDej7dU',      // Replace with your Public Key from EmailJS
-    serviceID: 'service_pjs4ip8',       // Replace with your Service ID
-    templateID: 'template_hogmok8'      // Replace with your Template ID
-};
-
-// Initialize EmailJS when running in a browser context
-if (typeof document !== 'undefined') {
-    if (typeof emailjs === 'undefined') {
-        logger.warn('⚠️ EmailJS SDK failed to load');
-    } else if (EMAILJS_CONFIG.publicKey !== 'YOUR_PUBLIC_KEY') {
-        emailjs.init(EMAILJS_CONFIG.publicKey);
-        logger.log('✅ EmailJS initialized');
-    } else {
-        logger.warn('⚠️ EmailJS not configured. Please update EMAILJS_CONFIG in contact.js');
-    }
-}
 
 const CANONICAL_EMAIL = 'officialghiridhar@gmail.com';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -73,104 +53,127 @@ function showFormMessage(message, type = 'success') {
         messageElement.textContent = message;
         messageElement.className = `form-message ${type}`;
 
-        // Auto-hide after 5 seconds
+        // Auto-hide after 7 seconds
         formMessageTimer = setTimeout(() => {
             messageElement.className = 'form-message';
             messageElement.textContent = '';
             formMessageTimer = null;
-        }, 5000);
+        }, 7000);
     }
 }
 
 /**
- * Handle Form Submission with EmailJS
- * Processes the contact form and sends email via EmailJS
+ * Extract trimmed form field values
+ * @param {HTMLFormElement} form
  */
-function handleFormSubmit(e) {
-    e.preventDefault();
-    
-    const form = e.target;
-    const formData = {
+function getFormData(form) {
+    return {
         name: form.name.value,
         email: form.email.value,
         subject: form.subject.value,
         message: form.message.value
     };
-    
-    // Validate form
+}
+
+/**
+ * Format a plain-text email draft for clipboard fallback
+ * @param {{ name: string, email: string, subject: string, message: string }} formData
+ * @returns {string}
+ */
+function formatPlainMessage({ name, email, subject, message }) {
+    const cleanName = String(name || '').trim();
+    const cleanEmail = String(email || '').trim();
+    const cleanSubject = String(subject || '').trim();
+    const cleanMessage = String(message || '').trim();
+    return [
+        `To: ${CANONICAL_EMAIL}`,
+        `Subject: ${cleanSubject}`,
+        '',
+        cleanMessage,
+        '',
+        '--',
+        `${cleanName} (${cleanEmail})`
+    ].join('\n');
+}
+
+/**
+ * Build an RFC 6068 compliant mailto: URI from validated form data
+ * @param {{ name: string, email: string, subject: string, message: string }} formData
+ * @returns {string}
+ */
+function buildMailtoHref({ name, email, subject, message }) {
+    const cleanName = String(name || '').trim();
+    const cleanEmail = String(email || '').trim();
+    const cleanSubject = String(subject || '').trim();
+    const cleanMessage = String(message || '').trim();
+    const body = `${cleanMessage}\n\n--\n${cleanName} (${cleanEmail})`;
+    return `mailto:${CANONICAL_EMAIL}?subject=${encodeURIComponent(cleanSubject)}&body=${encodeURIComponent(body)}`;
+}
+
+/**
+ * Handle Native Form Submission
+ * Validates input and opens a pre-filled mailto: draft while preserving typed text
+ */
+function handleFormSubmit(e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const formData = getFormData(form);
     const errors = validateForm(formData);
-    
+
     if (errors.length > 0) {
         showFormMessage(errors.join('. '), 'error');
         logger.log('Form validation errors:', errors);
         return;
     }
-    
-    // Check if EmailJS SDK is available and configured
-    if (typeof emailjs === 'undefined') {
-        showFormMessage(`Email service unavailable right now. Please email ${CANONICAL_EMAIL} directly.`, 'error');
-        logger.error('❌ EmailJS SDK not loaded');
-        return;
-    }
-    if (EMAILJS_CONFIG.publicKey === 'YOUR_PUBLIC_KEY') {
-        showFormMessage('Email service not configured. Please contact via email directly.', 'error');
-        logger.error('❌ EmailJS not configured! Update EMAILJS_CONFIG in contact.js');
-        return;
-    }
-    
-    // Show loading state
-    const submitButton = form.querySelector('button[type="submit"]');
-    const originalButtonText = submitButton.textContent;
-    submitButton.textContent = 'Sending...';
-    submitButton.disabled = true;
-    
-    // Prepare template parameters for EmailJS
-    const templateParams = {
-        from_name: formData.name,
-        from_email: formData.email,
-        subject: formData.subject,
-        message: formData.message,
-        to_name: 'Ghiridhar' // Your name - customize as needed
-    };
-    
-    // Send email via EmailJS
-    emailjs.send(
-        EMAILJS_CONFIG.serviceID,
-        EMAILJS_CONFIG.templateID,
-        templateParams
-    )
-    .then((response) => {
-        logger.log('✅ Email sent successfully!', response.status, response.text);
-        
-        // Show success message
-        showFormMessage('Thank you for your message! I will get back to you soon. 📧', 'success');
-        
-        // Reset form and validation indicators
-        form.reset();
-        form.querySelectorAll('input, textarea').forEach(el => {
-            el.classList.remove('input-valid', 'input-invalid');
-            el.removeAttribute('aria-invalid');
-        });
-        
-        // Reset button
-        submitButton.textContent = originalButtonText;
-        submitButton.disabled = false;
-    })
-    .catch((error) => {
-        logger.error('❌ Failed to send email:', error);
-        
-        // Show error message with helpful info
-        let errorMessage = 'Sorry, there was an error sending your message. Please try again or email me directly.';
-        
-        if (error.text) {
-            logger.error('Error details:', error.text);
+
+    const mailtoHref = buildMailtoHref(formData);
+    const link = document.createElement('a');
+    link.href = mailtoHref;
+    link.click();
+
+    showFormMessage(
+        'Opening your mail app… If nothing opened, click Copy Draft to paste into webmail.',
+        'success'
+    );
+    logger.log('✅ Opened native mailto: draft');
+}
+
+/**
+ * Copy formatted email draft to clipboard for webmail-only users
+ */
+function initCopyDraft(form) {
+    const copyDraftBtn = document.getElementById('copyDraftBtn');
+    if (!copyDraftBtn || !form) return;
+
+    let resetTimer = null;
+
+    copyDraftBtn.addEventListener('click', async () => {
+        const formData = getFormData(form);
+        const errors = validateForm(formData);
+
+        if (errors.length > 0) {
+            showFormMessage(errors.join('. '), 'error');
+            return;
         }
-        
-        showFormMessage(errorMessage, 'error');
-        
-        // Reset button
-        submitButton.textContent = originalButtonText;
-        submitButton.disabled = false;
+
+        if (resetTimer) clearTimeout(resetTimer);
+
+        try {
+            await navigator.clipboard.writeText(formatPlainMessage(formData));
+            copyDraftBtn.textContent = 'COPIED DRAFT ✓';
+            showFormMessage('Formatted draft copied — paste into any email client.', 'success');
+            resetTimer = setTimeout(() => {
+                copyDraftBtn.textContent = 'Copy Draft';
+                resetTimer = null;
+            }, 2000);
+        } catch (err) {
+            logger.warn('Clipboard draft copy failed:', err);
+            showFormMessage(
+                `Clipboard unavailable — use Compose Email or email ${CANONICAL_EMAIL} directly.`,
+                'error'
+            );
+        }
     });
 }
 
@@ -251,6 +254,7 @@ if (typeof document !== 'undefined') {
 
         if (contactForm) {
             contactForm.addEventListener('submit', handleFormSubmit);
+            initCopyDraft(contactForm);
             initRealtimeValidation();
             logger.log('Contact form initialized! 📧');
         }
@@ -262,6 +266,8 @@ if (typeof module !== 'undefined' && module.exports) {
         CANONICAL_EMAIL,
         EMAIL_REGEX,
         CONTACT_FIELD_RULES,
-        validateForm
+        validateForm,
+        formatPlainMessage,
+        buildMailtoHref
     };
 }

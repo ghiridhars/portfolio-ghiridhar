@@ -209,7 +209,6 @@ body {
 .quick-links,
 .stoic-quote-section,
 .weather-strip,
-.apod-section,
 .page-header,
 .portfolio-section,
 .reading-stats,
@@ -241,7 +240,6 @@ body {
 .portfolio-item,
 .stat-card,
 .stoic-quote-card,
-.apod-card,
 .poetry-card,
 .trivia-container,
 .contact-form-wrapper,
@@ -255,7 +253,6 @@ body {
 .calendar-grid,
 .repo-card,
 .project-card,
-.radar-card,
 .trivia-start,
 .trivia-quiz,
 .trivia-results {

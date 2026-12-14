@@ -10,7 +10,7 @@
   },
   "events": {
     "reader.session": {
-      "connect": true,
+      "connect": false,
       "request": {
         "method": "POST",
         "url": "https://api.github.com/repos/{cfg.repo}/actions/workflows/{cfg.workflow}/dispatches",

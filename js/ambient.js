@@ -1,6 +1,6 @@
 // ========================================
-// AMBIENT DATA — Weather & Lunar Engine + NASA APOD
-// Open-Meteo (no key) · Astronomical Lunar Calc · NASA APOD (DEMO_KEY)
+// AMBIENT DATA — Weather & Lunar Engine
+// Open-Meteo (no key) · Astronomical Lunar Calc
 // ========================================
 
 // WMO weather interpretation codes → label
@@ -43,12 +43,6 @@ const WEATHER_CONFIG = {
     cacheKey: 'weather_cache_v2',
     unitKey: 'weather_temp_unit',
     cacheTTL: 30 * 60 * 1000 // 30 minutes
-};
-
-// Replace DEMO_KEY with your free key from api.nasa.gov
-const APOD_CONFIG = {
-    apiKey: 'DEMO_KEY',
-    cacheKey: 'apod_cache'
 };
 
 // ─── Astronomical Lunar Engine ─────────────────────────────────────────────
@@ -288,86 +282,11 @@ async function initWeather() {
     }
 }
 
-// ─── NASA APOD ────────────────────────────────────────────────────────────
-
-async function fetchAPOD() {
-    try {
-        const cached = JSON.parse(localStorage.getItem(APOD_CONFIG.cacheKey));
-        const today = new Date().toISOString().split('T')[0];
-        if (cached?.data?.date === today) return cached.data;
-    } catch (_) {}
-
-    const res = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${APOD_CONFIG.apiKey}`);
-    if (!res.ok) throw new Error(`NASA APOD ${res.status}`);
-    const data = await res.json();
-
-    localStorage.setItem(APOD_CONFIG.cacheKey, JSON.stringify({ data }));
-    return data;
-}
-
-function renderAPOD(data) {
-    const container = document.getElementById('apod-container');
-    if (!container) return;
-
-    const isVideo = data.media_type === 'video';
-    const safeUrl = sanitizeHttpUrl(data.url);
-    const safeTitle = escapeHTML(data.title);
-    const safeDate = escapeHTML(data.date);
-    const mediaHTML = isVideo
-        ? `<div class="apod-video-wrapper">
-               <iframe src="${safeUrl}" frameborder="0" allowfullscreen title="${safeTitle}"></iframe>
-           </div>`
-        : `<img src="${safeUrl}" alt="${safeTitle}" loading="lazy">`;
-
-    // Cap explanation at ~380 chars to keep the card balanced
-    const rawExplanation = data.explanation || '';
-    const blurb = rawExplanation.length > 380
-        ? rawExplanation.slice(0, 377) + '…'
-        : rawExplanation;
-
-    const credit = data.copyright
-        ? `<p class="apod-credit">© ${escapeHTML(data.copyright.trim().replace(/\n/g, ' '))}</p>`
-        : '';
-
-    container.innerHTML = `
-        <div class="apod-media">${mediaHTML}</div>
-        <div class="apod-info">
-            <p class="apod-date">${safeDate}</p>
-            <h3 class="apod-title">${safeTitle}</h3>
-            <p class="apod-explanation">${escapeHTML(blurb)}</p>
-            ${credit}
-        </div>
-    `;
-
-    logger.log('✅ NASA APOD loaded:', data.title);
-}
-
-async function initAPOD() {
-    const container = document.getElementById('apod-container');
-    if (!container) return; // Only execute on pages with APOD container (homepage)
-
-    try {
-        const data = await fetchAPOD();
-        renderAPOD(data);
-    } catch (err) {
-        logger.error('❌ NASA APOD failed:', err);
-        try {
-            const cached = JSON.parse(localStorage.getItem(APOD_CONFIG.cacheKey));
-            if (cached?.data?.url) {
-                renderAPOD(cached.data);
-                return;
-            }
-        } catch (_) {}
-        document.getElementById('apod-section')?.style.setProperty('display', 'none');
-    }
-}
-
 // ─── Boot ─────────────────────────────────────────────────────────────────
 
 if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', () => {
         initWeather();
-        initAPOD();
     });
 }
 

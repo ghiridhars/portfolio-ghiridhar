@@ -4,18 +4,18 @@ Personal portfolio and interactive web playground built with vanilla HTML5, CSS3
 
 ## Architecture & Project Structure
 
-- **Core Pages**: `index.html` (Home), `portfolio.html` (Work, Artwork Lightbox & 3D Art Gallery), `books.html` (Librī 2D E-Ink Reader Desk & Book Ledger), `coding.html` (Engineering, Language Footprint & Tech Radar), `contact.html` (Get in Touch).
+- **Core Pages**: `index.html` (Home), `portfolio.html` (Work, Artwork Lightbox & 3D Art Gallery), `books.html` (Librī 2D E-Ink Reader Desk & Book Ledger), `coding.html` (Engineering & Language Footprint), `contact.html` (Get in Touch).
 - **Styles**: Modular CSS in `css/styles.css` (base tokens, buttons, HUD & footer components), `css/home.css`, `css/portfolio.css`, `css/books.css`, `css/coding.css`, `css/contact.css`, `css/physics.css`, `css/gallery3d.css`.
 - **Scripts**:
   - `js/utils.js`: Shared helpers (`logger`, `throttle`, `debounce`, `escapeHTML`, `sanitizeHttpUrl`, `createModalController`).
   - `js/space-background.js`: Custom 3D canvas starfield with depth projection and transient constellation vectors.
   - `js/components.js`: Reusable shared Footer, Ambient Cockpit HUD, and analytics injectors.
-  - `js/ambient.js`: Open-Meteo weather telemetry, offline Julian astronomical lunar calculator, and NASA APOD widget.
+  - `js/ambient.js`: Open-Meteo weather telemetry and offline Julian astronomical lunar calculator.
   - `js/main.js`: Core UI orchestrator (theme toggle, Sisyphus monogram micro-physics, quotes, poetry, GoatCounter stats, scroll entrance animations).
   - `js/portfolio.js`, `js/gallery3d.js`: Work showcase, brutalist artwork lightbox, and lazy-loaded Three.js 3D gallery.
   - `js/books-data.js`, `js/books.js`: Curated library catalog, Open Library batch enrichment, Xteink/CrossPoint progress merge, E-Ink desk, ledger, and book quiz.
-  - `js/github.js`: GitHub profile/repo stats, language breakdown bar, contribution graph piano, and Tech Radar.
-  - `js/contact.js`: Real-time and submit validation, EmailJS dispatch, and clipboard copy control.
+  - `js/github.js`: GitHub profile/repo stats, language breakdown bar, and contribution graph piano.
+  - `js/contact.js`: Real-time and submit validation, native `mailto:` composer, and clipboard copy controls.
   - `js/physics.js`: Custom spring physics, magnetic buttons, and card tilt observer.
 - **Data & Sync**: `data/reading-progress.json` and CLI `scripts/sync-xteink.mjs` for local Xteink/CrossPoint progress updates.
 - **Design Language**: Monochrome brutalist retro-tech aesthetic (`Doto` + `Courier New`) with light/dark theme persistence.

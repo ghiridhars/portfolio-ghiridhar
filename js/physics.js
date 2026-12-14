@@ -809,7 +809,7 @@ function initPhysics() {
     // Add tilt effect to all cards across the site
     physicsWorld.attachCardTilt(document);
 
-    // Automatically observe dynamic card insertions (e.g. books library catalog, tech radar feed)
+    // Automatically observe dynamic card insertions (e.g. books library catalog, GitHub projects)
     if (typeof MutationObserver !== 'undefined' && document.body) {
         const cardObserver = new MutationObserver((mutations) => {
             let hasNewCards = false;

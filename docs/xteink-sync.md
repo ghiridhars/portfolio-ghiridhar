@@ -38,7 +38,21 @@ Your version-controlled Xteink X4 Pro configuration lives under `xteink/`:
    node scripts/sync-xteink.mjs set-token <YOUR_FINE_GRAINED_PAT> --sd /media/$USER/06CF-4F2A
    sync
    ```
-4. **Safely eject/unmount the X4 Pro.** Every time you finish reading (`>= 10s` active page dwell) and put the X4 Pro to sleep within Wi-Fi range (battery `>= 20%`), CrossPoint wakes Wi-Fi briefly, dispatches `sync-xteink.yml`, and updates `books.html` on GitHub Pages within ~30 seconds. Offline sessions queue automatically in `events.jsonl` and drain on the next Wi-Fi sleep.
+4. **Safely eject/unmount the X4 Pro.**
+
+### Publishing (Manual, On Demand)
+
+The plugin uses `"connect": false`, so sleeping the X4 Pro never turns on Wi-Fi or triggers GitHub Actions. Reading sessions (`>= 10s` of page dwell across forward page turns) queue locally in `/.crosspoint/plugins/gh-sync/events.jsonl` until you publish:
+
+- **Inside any open book:** tap the center of the page → **More** → **Sync Progress**. CrossPoint joins your saved Wi-Fi network, sends every queued session to `sync-xteink.yml`, and shows **"Synced portfolio progress"**. GitHub Pages updates `books.html` within ~1 minute.
+- **Optional shortcut:** **Settings → Controls → Home Button** → bind **Double-Tap** or **Long-Press** to **Sync Progress**.
+- **Piggyback:** joining Wi-Fi via **File Transfer → Join Network** also sends the queue.
+
+> [!NOTE]
+> Each queued session is one `workflow_dispatch` run. CrossPoint drains up to 4 sessions per sync; tap **Sync Progress** again if more are queued. The outbox caps at 4 KB and drops the oldest sessions if it is never flushed, so sync at least every few days of reading.
+
+> [!IMPORTANT]
+> Sleep-time and on-demand sync only use networks saved **with a password** (WPA2). Open hotspots are not saved to `wifi.json`, so CrossPoint cannot rejoin them automatically.
 
 ---
 

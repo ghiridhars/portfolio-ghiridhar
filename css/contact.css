@@ -95,6 +95,24 @@
     min-height: 120px;
 }
 
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.form-actions .btn {
+    flex: 1 1 180px;
+}
+
+.form-note {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin: 0;
+}
+
 /* Form Message */
 .form-message {
     padding: var(--spacing-sm);
