@@ -31,7 +31,6 @@
     
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/coding.css">
-    <link rel="stylesheet" href="css/physics.css">
 </head>
 <body>
     <!-- Skip to main content for accessibility -->
@@ -40,8 +39,8 @@
     <!-- 3D Celestial Space Animated Background -->
     <div id="space-background"></div>
     
-    <!-- Navigation Bar -->
-    <nav class="navbar">
+    <!-- Minimal Header -->
+    <nav class="navbar navbar-home" aria-label="Primary controls">
         <div class="container">
             <div class="nav-brand">
                 <!-- Kinetic Sisyphus Monogram Logo: GS pushing boulder -->
@@ -77,25 +76,16 @@
                     </div>
                 </a>
             </div>
-            <button class="nav-toggle" aria-label="Toggle navigation">
-                <span class="hamburger"></span>
-            </button>
-            <ul class="nav-menu">
-                <li><a href="portfolio.html">Work</a></li>
-                <li><a href="books.html">Librī</a></li>
-                <li><a href="coding.html" class="active">Coding</a></li>
-                <li><a href="contact.html">Contact</a></li>
-                <li>
-                    <button class="theme-toggle" aria-label="Toggle dark mode">
-                        <span class="material-symbols-sharp theme-icon sun">
-                            light_mode
-                        </span>
-                        <span class="material-symbols-sharp theme-icon moon">
-                            dark_mode
-                        </span>
-                    </button>
-                </li>
-            </ul>
+            <div class="home-nav-controls">
+                <div class="mode-switch" role="navigation" aria-label="Return to home mode">
+                    <a href="index.html" class="mode-btn transition-enabled">PRO</a>
+                    <a href="index.html?mode=personal" class="mode-btn transition-enabled">PERSONAL</a>
+                </div>
+                <button class="theme-toggle" aria-label="Toggle dark mode">
+                    <span class="material-symbols-sharp theme-icon sun">light_mode</span>
+                    <span class="material-symbols-sharp theme-icon moon">dark_mode</span>
+                </button>
+            </div>
         </div>
     </nav>
 
@@ -159,19 +149,26 @@
     <!-- Tech Stack Section -->
     <section class="tech-stack">
         <div class="container">
-            <h2 class="section-title">Technologies I Work With</h2>
-            <div class="tech-tags">
+            <div class="tech-stack-header">
+                <h2 class="section-title">Technologies I Work With</h2>
+                <span class="tech-stack-updated" id="codingStackUpdated">[ UPDATED DEC 2026 ]</span>
+            </div>
+            <div class="tech-tags" id="codingTechTags">
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">stream</span><span>Apache Flink</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">hub</span><span>Apache Kafka</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">database</span><span>MongoDB</span></span>
                 <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">coffee</span><span>Java</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">speed</span><span>Performance Tuning</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">smart_toy</span><span>Agentic AI</span></span>
                 <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">spa</span><span>Spring Boot</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">deployed_code</span><span>Microservices</span></span>
                 <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">api</span><span>REST APIs</span></span>
-                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">storage</span><span>MySQL</span></span>
-                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">database</span><span>PostgreSQL</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">schema</span><span>GraphQL</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">storage</span><span>PostgreSQL</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">query_stats</span><span>Elastic Stack (ELK)</span></span>
                 <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">cloud</span><span>AWS</span></span>
-                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">deployed_code</span><span>Docker</span></span>
-                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">account_tree</span><span>Git</span></span>
-                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">hub</span><span>Microservices</span></span>
-                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">transform</span><span>Hibernate</span></span>
-                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">science</span><span>JUnit</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">inventory_2</span><span>Docker</span></span>
+                <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">build</span><span>Maven</span></span>
                 <span class="tech-pill"><span class="material-symbols-sharp" aria-hidden="true">sync</span><span>CI/CD</span></span>
             </div>
 
@@ -321,8 +318,8 @@
     <script src="js/utils.js"></script>
     <script src="js/components.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/profile-sync.js"></script>
     <script src="js/github.js"></script>
-    <script src="js/physics.js"></script>
     <script src="js/ambient.js"></script>
 </body>
 </html>

@@ -245,11 +245,43 @@ function initCopyEmail() {
 }
 
 /**
- * Initialize contact page functionality
+ * Initialize Brutalist Contact Modal (in-page drawer on index.html)
+ */
+function initContactModal() {
+    const backdrop = document.getElementById('contactModalBackdrop');
+    const closeBtn = document.getElementById('contactModalClose');
+    const triggers = document.querySelectorAll('[data-open-contact]');
+    if (!backdrop || typeof createModalController !== 'function') return;
+
+    const modal = createModalController({
+        backdrop,
+        dialogSelector: '.contact-modal-dialog',
+        initialFocusSelector: '#name'
+    });
+
+    triggers.forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            modal?.open();
+        });
+    });
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => modal?.close());
+    }
+
+    if (window.location.hash === '#contact') {
+        modal?.open();
+    }
+}
+
+/**
+ * Initialize contact modal and form functionality
  */
 if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', () => {
         const contactForm = document.getElementById('contactForm');
+        initContactModal();
         initCopyEmail();
 
         if (contactForm) {

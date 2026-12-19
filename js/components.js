@@ -8,12 +8,6 @@
  * Navigation Configuration
  */
 const NAV_CONFIG = {
-    pages: [
-        { name: 'Work', href: 'portfolio.html', id: 'work' },
-        { name: 'Librī', href: 'books.html', id: 'books' },
-        { name: 'Coding', href: 'coding.html', id: 'coding' },
-        { name: 'Contact', href: 'contact.html', id: 'contact' }
-    ],
     social: {
         github: 'https://github.com/ghiridhars',
         linkedin: 'https://linkedin.com/in/ghiridhars',
@@ -72,30 +66,23 @@ function generateBrandLogo() {
  * Generate navigation HTML
  * @param {string} activePage - ID of the current active page
  */
-function generateNavigation(activePage = '') {
-    const navItems = NAV_CONFIG.pages.map(page => {
-        const isActive = page.id === activePage ? ' class="active"' : '';
-        return `<li><a href="${page.href}"${isActive}>${page.name}</a></li>`;
-    }).join('\n                ');
-
+function generateNavigation() {
     return `
-    <nav class="navbar">
+    <nav class="navbar navbar-home" aria-label="Primary controls">
         <div class="container">
             <div class="nav-brand">
                 ${generateBrandLogo()}
             </div>
-            <button class="nav-toggle" aria-label="Toggle navigation">
-                <span class="hamburger"></span>
-            </button>
-            <ul class="nav-menu">
-                ${navItems}
-                <li>
-                    <button class="theme-toggle" aria-label="Toggle dark mode">
-                        <span class="material-symbols-sharp theme-icon sun">light_mode</span>
-                        <span class="material-symbols-sharp theme-icon moon">dark_mode</span>
-                    </button>
-                </li>
-            </ul>
+            <div class="home-nav-controls">
+                <div class="mode-switch" role="navigation" aria-label="Return to home mode">
+                    <a href="index.html" class="mode-btn transition-enabled">PRO</a>
+                    <a href="index.html?mode=personal" class="mode-btn transition-enabled">PERSONAL</a>
+                </div>
+                <button class="theme-toggle" aria-label="Toggle dark mode">
+                    <span class="material-symbols-sharp theme-icon sun">light_mode</span>
+                    <span class="material-symbols-sharp theme-icon moon">dark_mode</span>
+                </button>
+            </div>
         </div>
     </nav>
     `;

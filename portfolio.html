@@ -32,8 +32,6 @@
 
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/portfolio.css">
-    <link rel="stylesheet" href="css/physics.css">
-    <link rel="stylesheet" href="css/gallery3d.css">
 </head>
 
 <body>
@@ -43,8 +41,8 @@
     <!-- 3D Celestial Space Animated Background -->
     <div id="space-background"></div>
     
-    <!-- Navigation Bar -->
-    <nav class="navbar">
+    <!-- Minimal Header -->
+    <nav class="navbar navbar-home" aria-label="Primary controls">
         <div class="container">
             <div class="nav-brand">
                 <!-- Kinetic Sisyphus Monogram Logo: GS pushing boulder -->
@@ -80,25 +78,16 @@
                     </div>
                 </a>
             </div>
-            <button class="nav-toggle" aria-label="Toggle navigation">
-                <span class="hamburger"></span>
-            </button>
-            <ul class="nav-menu">
-                <li><a href="portfolio.html" class="active">Work</a></li>
-                <li><a href="books.html">Librī</a></li>
-                <li><a href="coding.html">Coding</a></li>
-                <li><a href="contact.html">Contact</a></li>
-                <li>
-                    <button class="theme-toggle" aria-label="Toggle dark mode">
-                        <span class="material-symbols-sharp theme-icon sun">
-                            light_mode
-                        </span>
-                        <span class="material-symbols-sharp theme-icon moon">
-                            dark_mode
-                        </span>
-                    </button>
-                </li>
-            </ul>
+            <div class="home-nav-controls">
+                <div class="mode-switch" role="navigation" aria-label="Return to home mode">
+                    <a href="index.html" class="mode-btn transition-enabled">PRO</a>
+                    <a href="index.html?mode=personal" class="mode-btn transition-enabled">PERSONAL</a>
+                </div>
+                <button class="theme-toggle" aria-label="Toggle dark mode">
+                    <span class="material-symbols-sharp theme-icon sun">light_mode</span>
+                    <span class="material-symbols-sharp theme-icon moon">dark_mode</span>
+                </button>
+            </div>
         </div>
     </nav>
 
@@ -254,7 +243,7 @@
         </section>
 
         <!-- Literature Section -->
-        <section class="literature-section">
+        <section class="literature-section" id="litterae">
             <div class="container">
                 <h2 class="section-title">Litterae</h2>
                 
@@ -309,8 +298,6 @@
     <script src="js/components.js"></script>
     <script src="js/main.js"></script>
     <script src="js/portfolio.js"></script>
-    <script src="js/physics.js"></script>
     <script src="js/ambient.js"></script>
-    <script src="js/gallery3d.js"></script>
 </body>
 </html>

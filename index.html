@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Ghiridhar S — Backend Software Engineer building reliable distributed systems, exploring monochrome art, and tracking books.">
+    <meta name="description" content="Ghiridhar S — Senior Software Engineer at Naviq building high-throughput Travel & Transportation systems, exploring monochrome art, and tracking books.">
     <meta name="author" content="Ghiridhar S">
-    <meta name="keywords" content="Engineer, Peruser, Spring Boot, Backend Developer, Microservices, REST API, Ghiridhar S">
+    <meta name="keywords" content="Ghiridhar S, Senior Software Engineer, Naviq, Apache Flink, Kafka, MongoDB, Java, Spring Boot, Performance Tuning, Travel and Transportation">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Ghiridhar S — Portfolio">
-    <meta property="og:description" content="Backend Software Engineer building reliable distributed systems, exploring monochrome art, and tracking books.">
+    <meta property="og:title" content="Ghiridhar S — Senior Software Engineer">
+    <meta property="og:description" content="Senior Software Engineer at Naviq (5+ years in Travel & Transportation), exploring monochrome art, hardware tinkering, and books.">
     <meta property="og:url" content="https://ghiridhars.github.io/portfolio-ghiridhar/">
     <meta property="og:image" content="https://ghiridhars.github.io/portfolio-ghiridhar/assets/images/og-card.png">
     <meta property="og:image:width" content="1200">
@@ -16,7 +16,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://ghiridhars.github.io/portfolio-ghiridhar/assets/images/og-card.png">
     <title>Ghiridhar S</title>
-    <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark');}catch(_){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+    <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark');}catch(_){document.documentElement.setAttribute('data-theme','dark');}try{var m=(new URLSearchParams(window.location.search).get('mode')||'').toLowerCase();document.documentElement.setAttribute('data-home-mode',m==='personal'?'personal':'professional');}catch(_){document.documentElement.setAttribute('data-home-mode','professional');}})();</script>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
@@ -34,7 +34,6 @@
     <!-- Link to external CSS -->
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/home.css">
-    <link rel="stylesheet" href="css/physics.css">
 </head>
 <body>
     <!-- Skip to main content for accessibility -->
@@ -43,8 +42,8 @@
     <!-- 3D Celestial Space Animated Background -->
     <div id="space-background"></div>
     
-    <!-- Navigation Bar -->
-    <nav class="navbar">
+    <!-- Minimal Dual-Mode Header -->
+    <nav class="navbar navbar-home" aria-label="Primary controls">
         <div class="container">
             <div class="nav-brand">
                 <!-- Kinetic Sisyphus Monogram Logo: GS pushing boulder -->
@@ -80,122 +79,453 @@
                     </div>
                 </a>
             </div>
-            <!-- Hamburger menu for mobile -->
-            <button class="nav-toggle" aria-label="Toggle navigation">
-                <span class="hamburger"></span>
-            </button>
-            <!-- Navigation links -->
-            <ul class="nav-menu">
-                <li><a href="portfolio.html">Work</a></li>
-                <li><a href="books.html">Librī</a></li>
-                <li><a href="coding.html">Coding</a></li>
-                <li><a href="contact.html">Contact</a></li>
-                <!-- Theme Toggle Button -->
-                <li>
-                    <button class="theme-toggle" aria-label="Toggle dark mode">
-                        <span class="material-symbols-sharp theme-icon sun">
-                            light_mode
-                        </span>
-                        <span class="material-symbols-sharp theme-icon moon">
-                            dark_mode
-                        </span>
-                    </button>
-                </li>
-            </ul>
+
+            <div class="home-nav-controls">
+                <div class="mode-switch" role="group" aria-label="Home mode switch">
+                    <button type="button" class="mode-btn transition-enabled active" data-mode-btn="professional" aria-pressed="true">PRO</button>
+                    <button type="button" class="mode-btn transition-enabled" data-mode-btn="personal" aria-pressed="false">PERSONAL</button>
+                </div>
+                <button class="theme-toggle" aria-label="Toggle dark mode">
+                    <span class="material-symbols-sharp theme-icon sun">light_mode</span>
+                    <span class="material-symbols-sharp theme-icon moon">dark_mode</span>
+                </button>
+            </div>
         </div>
     </nav>
 
     <!-- Main Landmark -->
     <main id="main-content">
-        <!-- Hero Section -->
+        <!-- Shared Hero Dossier -->
         <section class="hero">
-        <div class="container">
-            <div class="hero-layout">
-                <div class="hero-content">
-                    <h1 class="hero-title">Hello, I'm <span class="highlight">Ghiridhar S</span></h1>
-                    <p class="hero-subtitle">Engineer | Peruser</p>
-                    <div class="hero-buttons">
-                        <a href="portfolio.html" class="btn btn-primary">View My Work</a>
-                        <a href="contact.html" class="btn btn-secondary">Get In Touch</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+            <div class="container">
+                <div class="hero-dossier">
+                    <div class="hero-dossier-main">
+                        <p class="hero-status-pill mode-pro-inline" aria-label="Professional status">
+                            <span class="status-dot" aria-hidden="true">●</span>
+                            <span id="proStatusText">SENIOR SOFTWARE ENGINEER @ NAVIQ · THIRUVANANTHAPURAM, KERALA</span>
+                        </p>
+                        <p class="hero-status-pill mode-personal-inline" aria-label="Personal status">
+                            <span class="status-dot" aria-hidden="true">●</span>
+                            <span id="personalStatusText">SKETCHES, HARDWARE TINKERING, ABSURDISM &amp; WEEKEND BUILDS</span>
+                        </p>
 
-    <!-- Daily Stoic Quote Section -->
-    <section class="stoic-quote-section">
-        <div class="container">
-            <div class="stoic-quote-card">
-                <div id="stoic-quote-container">
-                    <blockquote id="stoic-quote-text" class="stoic-quote-text">
-                        Loading wisdom...
-                    </blockquote>
-                    <cite id="stoic-quote-author" class="stoic-quote-author">
-                        — The Stoics
-                    </cite>
-                </div>
-                <button id="new-quote-btn" class="new-quote-btn" aria-label="Get new quote">
-                    <span class="material-symbols-sharp">refresh</span>
-                    <span>New Quote</span>
-                </button>
-            </div>
-        </div>
-    </section>
+                        <h1 class="hero-title">Ghiridhar S</h1>
 
-    <!-- About Section -->
-    <section class="about">
-        <div class="container">
-            <h2 class="section-title">About Me</h2>
-            <div class="about-content">
-                <div class="about-text">
-                    <p>
-                    I'm a passionate problem solver with 4+ years of experience in working with backend systems. 
-                    Currently working in a company where I try to immerse myself in learning and creating stuff and in making life simpler.
-                    Occasionally, I will stumble upon the simple questions in life, with the main one being "Could Sisyphus be happy?".
-                    </p>
-                </div>
-                <div class="about-image">
-                    <!-- Profile image -->
-                    <img src="assets/images/profile.png" alt="Profile" loading="lazy" decoding="async">
-                </div>
-            </div>
-        </div>
-    </section>
+                        <p class="hero-subtitle mode-pro-inline" id="proSubtitle">Open to collaborate on interesting ideas</p>
+                        <p class="hero-subtitle mode-personal-inline">Peruser · Monochrome Ink · E-Ink &amp; Side Builds</p>
 
-    <!-- Quick Links Section -->
-    <section class="quick-links">
-        <div class="container">
-            <h2 class="section-title">Explore</h2>
-            <div class="cards-grid">
-                <div class="card">
-                    <div class="card-icon">
-                        <span class="material-symbols-sharp">work</span>
+                        <p class="hero-bio mode-pro-inline" id="proAboutText">
+                            A developer who tries to solve problems big and small. 5+ years of experience in software engineering — with and without AI — mainly in the Travel &amp; Transportation domain. Open to collaborate on interesting ideas.
+                        </p>
+                        <p class="hero-bio mode-personal-inline" id="personalAboutText">
+                            Away from production pipelines, I sketch in monochrome, tinker with e-ink hardware, read absurdist philosophy, and build quiet personal utilities — still wondering whether we must imagine Sisyphus happy.
+                        </p>
+
+                        <div class="hero-buttons mode-pro-inline">
+                            <button type="button" class="btn btn-primary" data-open-contact>Get In Touch</button>
+                            <a href="coding.html" class="btn btn-secondary">Explore Coding →</a>
+                            <a href="https://linkedin.com/in/ghiridhars" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                        </div>
+                        <div class="hero-buttons mode-personal-inline">
+                            <a href="books.html" class="btn btn-primary">Open Librī Desk →</a>
+                            <a href="portfolio.html" class="btn btn-secondary">Artēs &amp; Litterae</a>
+                            <button type="button" class="btn btn-secondary" data-open-contact>Say Hello</button>
+                        </div>
                     </div>
-                    <h3>Work</h3>
-                    <p>Check out my professional projects and creative work</p>
-                    <a href="portfolio.html" class="card-link">View Portfolio →</a>
-                </div>
-                <div class="card">
-                    <div class="card-icon">
-                        <span class="material-symbols-sharp">menu_book</span>
+
+                    <div class="hero-avatar">
+                        <img src="assets/images/profile.png" alt="Ghiridhar S" loading="eager" decoding="async">
                     </div>
-                    <h3>Book Library</h3>
-                    <p>Discover the books I've read and my thoughts on them</p>
-                    <a href="books.html" class="card-link">Browse Books →</a>
-                </div>
-                <div class="card">
-                    <div class="card-icon">
-                        <span class="material-symbols-sharp">code</span>
-                    </div>
-                    <h3>Coding Projects</h3>
-                    <p>Explore my coding projects and open-source contributions</p>
-                    <a href="coding.html" class="card-link">View Code →</a>
                 </div>
             </div>
+        </section>
+
+        <!-- ========================================
+             PROFESSIONAL MODE PANEL (DEFAULT)
+             ======================================== -->
+        <div class="mode-panel" data-mode-panel="professional">
+            <!-- Working With Now & Core Stack -->
+            <section class="stack-section" id="activeStackSection">
+                <div class="container">
+                    <div class="section-heading-row">
+                        <h2 class="section-title">Working With Now</h2>
+                        <span class="section-meta-badge" id="stackUpdatedBadge">[ UPDATED DEC 2026 ]</span>
+                    </div>
+
+                    <div class="stack-panel">
+                        <p class="stack-focus-line">
+                            <span class="stack-focus-label">CURRENT FOCUS //</span>
+                            <span id="proCurrentFocus">Performance tuning and high-throughput real-time stream aggregation pipelines.</span>
+                        </p>
+
+                        <div class="stack-group">
+                            <p class="stack-group-label">ACTIVE DAILY STACK</p>
+                            <div class="stack-pills stack-pills-active" id="workingWithNowPills">
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">stream</span><span>Apache Flink</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">hub</span><span>Apache Kafka</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">database</span><span>MongoDB</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">coffee</span><span>Java</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">speed</span><span>Performance Tuning</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">smart_toy</span><span>Agentic AI</span></span>
+                            </div>
+                        </div>
+
+                        <div class="stack-group stack-group-core">
+                            <p class="stack-group-label">CORE FOUNDATION</p>
+                            <div class="stack-pills stack-pills-core" id="coreStackPills">
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">spa</span><span>Spring Boot</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">deployed_code</span><span>Microservices</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">api</span><span>REST APIs</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">schema</span><span>GraphQL</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">storage</span><span>PostgreSQL</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">query_stats</span><span>Elastic Stack (ELK)</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">cloud</span><span>AWS</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">inventory_2</span><span>Docker</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">build</span><span>Maven</span></span>
+                                <span class="stack-pill"><span class="material-symbols-sharp" aria-hidden="true">sync</span><span>CI/CD</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Career Ledger -->
+            <section class="career-section" id="experienceSection">
+                <div class="container">
+                    <div class="section-heading-row">
+                        <h2 class="section-title">Career Ledger</h2>
+                        <span class="section-meta-badge">[ 5+ YRS · 2 COMPANIES ]</span>
+                    </div>
+
+                    <div class="career-ledger" id="careerLedger">
+                        <article class="career-chapter">
+                            <div class="career-chapter-header">
+                                <div>
+                                    <h3 class="career-company">Naviq</h3>
+                                    <span class="career-lineage-badge">Spun off from IBS Software</span>
+                                </div>
+                                <div class="career-period-block">
+                                    <span class="career-tenure">Apr 2025 – Present</span>
+                                    <span class="career-location">Thiruvananthapuram, Kerala · Hybrid</span>
+                                </div>
+                            </div>
+                            <p class="career-summary">
+                                Performance engineering and real-time distributed data pipelines in the Travel &amp; Transportation domain, combining stream processing with AI-assisted development workflows.
+                            </p>
+                            <ul class="career-milestones">
+                                <li class="career-milestone">
+                                    <span class="milestone-title">Senior Software Engineer</span>
+                                    <span class="milestone-meta">Naviq · Oct 2026 – Present</span>
+                                </li>
+                                <li class="career-milestone">
+                                    <span class="milestone-title">Senior Software Engineer</span>
+                                    <span class="milestone-meta">IBS Software · Apr 2025 – Oct 2026</span>
+                                </li>
+                            </ul>
+                            <div class="career-tags">
+                                <span class="ledger-tag">Apache Flink</span>
+                                <span class="ledger-tag">Apache Kafka</span>
+                                <span class="ledger-tag">MongoDB</span>
+                                <span class="ledger-tag">Performance Tuning</span>
+                                <span class="ledger-tag">Agentic AI</span>
+                            </div>
+                        </article>
+
+                        <article class="career-chapter">
+                            <div class="career-chapter-header">
+                                <div>
+                                    <h3 class="career-company">LTIMindtree</h3>
+                                    <span class="career-lineage-badge">Merged from Mindtree</span>
+                                </div>
+                                <div class="career-period-block">
+                                    <span class="career-tenure">Jan 2021 – Apr 2025</span>
+                                    <span class="career-location">Bengaluru, Karnataka · Hybrid</span>
+                                </div>
+                            </div>
+                            <p class="career-summary">
+                                Engineered Java &amp; Spring Boot microservices for global car-rental and travel platforms, owning multi-service delivery, GraphQL/REST APIs, and production observability.
+                            </p>
+                            <ul class="career-milestones">
+                                <li class="career-milestone">
+                                    <span class="milestone-title">Senior Software Engineer</span>
+                                    <span class="milestone-meta">LTIMindtree · Aug 2023 – Apr 2025</span>
+                                </li>
+                                <li class="career-milestone">
+                                    <span class="milestone-title">Java Software Engineer</span>
+                                    <span class="milestone-meta">Mindtree · Apr 2021 – Aug 2023</span>
+                                </li>
+                                <li class="career-milestone">
+                                    <span class="milestone-title">Engineer Trainee</span>
+                                    <span class="milestone-meta">Mindtree · Jan 2021 – Apr 2021 · Remote</span>
+                                </li>
+                            </ul>
+                            <div class="career-tags">
+                                <span class="ledger-tag">Java</span>
+                                <span class="ledger-tag">Spring Boot</span>
+                                <span class="ledger-tag">PostgreSQL</span>
+                                <span class="ledger-tag">GraphQL</span>
+                                <span class="ledger-tag">Elastic Stack (ELK)</span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recently Committed GitHub Repos -->
+            <section class="recent-repos-section" id="proRecentReposSection">
+                <div class="container">
+                    <div class="section-heading-row">
+                        <h2 class="section-title">Recently Committed</h2>
+                        <a href="coding.html" class="section-action-link">Full Coding &amp; Activity →</a>
+                    </div>
+
+                    <div class="recent-repos-grid" id="proRecentRepos" data-recent-repos-list>
+                        <article class="recent-repo-card">
+                            <div class="recent-repo-top">
+                                <a href="https://github.com/ghiridhars/portfolio-ghiridhar" class="recent-repo-name" target="_blank" rel="noopener noreferrer">portfolio-ghiridhar ↗</a>
+                                <span class="recent-repo-pushed">SYNCING GITHUB…</span>
+                            </div>
+                            <p class="recent-repo-desc">Monochrome brutalist portfolio, dual-mode hub, and interactive reading desk.</p>
+                            <div class="recent-repo-meta">
+                                <span class="ledger-tag">JavaScript</span>
+                                <a href="coding.html" class="personal-project-link">View Coding Page →</a>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
         </div>
-    </section>
+
+        <!-- ========================================
+             PERSONAL MODE PANEL (?mode=personal)
+             Order: About (Hero) → Stoic Quotes → Librī → Artēs & Litterae → Personal Builds & Recent Repos
+             ======================================== -->
+        <div class="mode-panel" data-mode-panel="personal">
+            <!-- Daily Stoic Quote Section -->
+            <section class="stoic-quote-section">
+                <div class="container">
+                    <div class="stoic-quote-card">
+                        <div id="stoic-quote-container">
+                            <blockquote id="stoic-quote-text" class="stoic-quote-text">
+                                Loading wisdom...
+                            </blockquote>
+                            <cite id="stoic-quote-author" class="stoic-quote-author">
+                                — The Stoics
+                            </cite>
+                        </div>
+                        <button id="new-quote-btn" class="new-quote-btn" aria-label="Get new quote">
+                            <span class="material-symbols-sharp">refresh</span>
+                            <span>New Quote</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Live Librī Nightstand Widget -->
+            <section class="home-reading-section">
+                <div class="container">
+                    <div class="section-heading-row">
+                        <h2 class="section-title">Librī Desk</h2>
+                        <a href="books.html" class="section-action-link">Open Full Desk →</a>
+                    </div>
+
+                    <div class="home-reading-card" id="homeReadingCard">
+                        <div class="home-reading-info">
+                            <p class="home-reading-kicker">[ LIVE XTEINK E-INK TELEMETRY ]</p>
+                            <h3 class="home-reading-title" id="nightstandTitle">Clean Code</h3>
+                            <p class="home-reading-author" id="nightstandAuthor">by Robert C. Martin</p>
+                            <p class="home-reading-meta" id="nightstandMeta">Synced with Librī Desk</p>
+                        </div>
+                        <div class="home-reading-progress-wrap">
+                            <div class="home-reading-pct-row">
+                                <span>PROGRESS</span>
+                                <span id="nightstandPct">—</span>
+                            </div>
+                            <div class="home-reading-bar" aria-hidden="true">
+                                <div class="home-reading-bar-fill" id="nightstandBarFill" style="width: 0%;"></div>
+                            </div>
+                            <a href="books.html" class="btn btn-secondary home-reading-btn">Inspect Full Ledger →</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Artēs & Litterae Compact Teaser (Option A) -->
+            <section class="home-art-section">
+                <div class="container">
+                    <div class="section-heading-row">
+                        <h2 class="section-title">Artēs &amp; Litterae</h2>
+                        <span class="section-meta-badge">[ 09 SKETCHES · LIGHTBOX · VERSE ]</span>
+                    </div>
+
+                    <div class="artes-teaser-card">
+                        <div class="artes-teaser-info">
+                            <p class="home-reading-kicker">[ CONSEQUENCES OF BOREDOM ]</p>
+                            <h3>Monochrome Sketches &amp; Classic Verse</h3>
+                            <p class="artes-teaser-desc">
+                                Hand-drawn charcoal &amp; ink sketches inspected in a full-resolution brutalist lightbox, alongside curated classic poetry while my own verses wait to be published.
+                            </p>
+                            <div class="artes-teaser-actions">
+                                <a href="portfolio.html" class="btn btn-primary">Open Artēs Gallery →</a>
+                                <a href="portfolio.html#litterae" class="btn btn-secondary">Read Litterae →</a>
+                            </div>
+                        </div>
+                        <a href="portfolio.html" class="artes-thumb-strip" id="homeArtTeaserStrip" aria-label="Preview sketches and open Artēs gallery">
+                            <picture class="artes-thumb-mini">
+                                <source srcset="assets/images/art/thumbs/Avatar.webp" type="image/webp">
+                                <img src="assets/images/art/Avatar.jpg" alt="Avatar sketch preview" loading="lazy" decoding="async">
+                            </picture>
+                            <picture class="artes-thumb-mini">
+                                <source srcset="assets/images/art/thumbs/Blood_Rose.webp" type="image/webp">
+                                <img src="assets/images/art/Blood_Rose.jpeg" alt="Blood Rose sketch preview" loading="lazy" decoding="async">
+                            </picture>
+                            <picture class="artes-thumb-mini">
+                                <source srcset="assets/images/art/thumbs/Memento_Mori.webp" type="image/webp">
+                                <img src="assets/images/art/Memento_Mori.jpeg" alt="Memento Mori sketch preview" loading="lazy" decoding="async">
+                            </picture>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Personal Builds -->
+            <section class="personal-projects-section">
+                <div class="container">
+                    <div class="section-heading-row">
+                        <h2 class="section-title">Personal Builds</h2>
+                        <span class="section-meta-badge">[ EXPERIMENTS &amp; PRIVATE TOOLS ]</span>
+                    </div>
+
+                    <div class="personal-projects-grid" id="personalProjectsGrid">
+                        <article class="personal-project-card">
+                            <div class="personal-project-top">
+                                <span class="personal-project-kind">[ EARLY BUILD ]</span>
+                            </div>
+                            <h3 class="personal-project-title">Genetic Algorithm Timetable Generator</h3>
+                            <p class="personal-project-desc">Constraint-satisfaction timetable scheduler using evolutionary heuristics to generate conflict-free academic schedules.</p>
+                            <div class="career-tags">
+                                <span class="ledger-tag">Genetic Algorithms</span>
+                                <span class="ledger-tag">Scheduling</span>
+                                <span class="ledger-tag">Optimization</span>
+                            </div>
+                        </article>
+
+                        <article class="personal-project-card">
+                            <div class="personal-project-top">
+                                <span class="personal-project-kind">[ LIVE ON SITE ]</span>
+                                <a href="coding.html" class="personal-project-link">Read Case Study →</a>
+                            </div>
+                            <h3 class="personal-project-title">Xteink X4 Pro Wireless Reading Sync</h3>
+                            <p class="personal-project-desc">Offline-first CrossPoint e-ink firmware plugin and GitHub Actions event outbox syncing reading sessions straight to Librī.</p>
+                            <div class="career-tags">
+                                <span class="ledger-tag">ESP32 / CrossPoint</span>
+                                <span class="ledger-tag">Node.js</span>
+                                <span class="ledger-tag">GitHub Actions</span>
+                            </div>
+                        </article>
+
+                        <article class="personal-project-card">
+                            <div class="personal-project-top">
+                                <span class="personal-project-kind">[ PERSONAL ]</span>
+                            </div>
+                            <h3 class="personal-project-title">E-Book Organizer</h3>
+                            <p class="personal-project-desc">Quiet personal utility built to curate, tag, and organize a private digital reading collection.</p>
+                            <div class="career-tags">
+                                <span class="ledger-tag">Private Utility</span>
+                                <span class="ledger-tag">Library Tooling</span>
+                            </div>
+                        </article>
+
+                        <article class="personal-project-card">
+                            <div class="personal-project-top">
+                                <span class="personal-project-kind">[ PERSONAL ]</span>
+                            </div>
+                            <h3 class="personal-project-title">Personal Finance Tracker</h3>
+                            <p class="personal-project-desc">Minimal local-first personal expense and cashflow tracker built for everyday clarity.</p>
+                            <div class="career-tags">
+                                <span class="ledger-tag">Private Utility</span>
+                                <span class="ledger-tag">Personal Finance</span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recently Committed GitHub Repos (Shared Highlight) -->
+            <section class="recent-repos-section" id="personalRecentReposSection">
+                <div class="container">
+                    <div class="section-heading-row">
+                        <h2 class="section-title">Recently Committed</h2>
+                        <a href="coding.html" class="section-action-link">Full Coding &amp; Activity →</a>
+                    </div>
+
+                    <div class="recent-repos-grid" id="personalRecentRepos" data-recent-repos-list>
+                        <article class="recent-repo-card">
+                            <div class="recent-repo-top">
+                                <a href="https://github.com/ghiridhars/portfolio-ghiridhar" class="recent-repo-name" target="_blank" rel="noopener noreferrer">portfolio-ghiridhar ↗</a>
+                                <span class="recent-repo-pushed">SYNCING GITHUB…</span>
+                            </div>
+                            <p class="recent-repo-desc">Monochrome brutalist portfolio, dual-mode hub, and interactive reading desk.</p>
+                            <div class="recent-repo-meta">
+                                <span class="ledger-tag">JavaScript</span>
+                                <a href="coding.html" class="personal-project-link">View Coding Page →</a>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
+
+    <!-- Brutalist Contact Modal -->
+    <div class="contact-modal-backdrop" id="contactModalBackdrop" style="display: none;" aria-hidden="true">
+        <div class="contact-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+            <div class="contact-modal-bar">
+                <span class="contact-modal-kicker">[ DIRECT CONTACT // MAILTO COMPOSER ]</span>
+                <button type="button" class="contact-modal-close" id="contactModalClose" aria-label="Close contact modal">✕</button>
+            </div>
+
+            <div class="contact-modal-body">
+                <h2 id="contactModalTitle" class="contact-modal-title">Get In Touch</h2>
+
+                <div class="contact-email-strip">
+                    <a href="mailto:officialghiridhar@gmail.com" class="info-email-link">officialghiridhar@gmail.com</a>
+                    <button type="button" class="copy-email-btn" id="copyEmailBtn" aria-label="Copy email address">COPY</button>
+                    <span id="copyEmailStatus" class="sr-only" role="status" aria-live="polite"></span>
+                </div>
+
+                <form id="contactForm" class="contact-form">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="name">Name *</label>
+                            <input type="text" id="name" name="name" required placeholder="Your name">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" id="email" name="email" required placeholder="you@example.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subject">Subject *</label>
+                        <input type="text" id="subject" name="subject" required placeholder="What's this about?">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Message *</label>
+                        <textarea id="message" name="message" rows="4" required placeholder="Your message here..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Compose Email →</button>
+                        <button type="button" class="btn btn-secondary" id="copyDraftBtn">Copy Draft</button>
+                    </div>
+                    <p class="form-note">Opens your default mail app with a pre-filled draft, or copy the formatted message directly.</p>
+                    <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <!-- Shared Footer & Ambient Cockpit HUD (injected via components.js) -->
     <div id="footer-placeholder"></div>
@@ -207,8 +537,10 @@
     <!-- Link to JavaScript files -->
     <script src="js/utils.js"></script>
     <script src="js/components.js"></script>
+    <script src="js/books-data.js"></script>
+    <script src="js/home.js"></script>
+    <script src="js/contact.js"></script>
     <script src="js/main.js"></script>
-    <script src="js/physics.js"></script>
     <script src="js/ambient.js"></script>
 </body>
 </html>

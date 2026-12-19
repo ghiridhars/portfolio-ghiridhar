@@ -1,0 +1,102 @@
+{
+  "updatedAt": "2026-12",
+  "name": "Ghiridhar S",
+  "location": "Thiruvananthapuram, Kerala",
+  "currentRole": "Senior Software Engineer",
+  "currentCompany": "Naviq",
+  "domain": "Travel & Transportation",
+  "yearsExperience": "5+",
+  "status": "Open to collaborate on interesting ideas",
+  "about": "A developer who tries to solve problems big and small. 5+ years of experience in software engineering — with and without AI — mainly in the Travel & Transportation domain. Open to collaborate on interesting ideas.",
+  "currentFocus": "Performance tuning and high-throughput real-time stream aggregation pipelines.",
+  "workingWithNow": [
+    { "name": "Apache Kafka", "icon": "hub" },
+    { "name": "MongoDB", "icon": "database" },
+    { "name": "Java", "icon": "coffee" },
+    { "name": "Apache Flink", "icon": "stream" },
+    { "name": "Performance Tuning", "icon": "speed" },
+    { "name": "Agentic AI", "icon": "smart_toy" },
+    { "name": "Elastic Stack (ELK)", "icon": "query_stats" },
+    { "name": "Spring Boot", "icon": "spa" },
+    { "name": "PostgreSQL", "icon": "storage" }
+  ],
+  "coreStack": [
+    { "name": "Spring Boot", "icon": "spa" },
+    { "name": "Microservices", "icon": "deployed_code" },
+    { "name": "REST APIs", "icon": "api" },
+    { "name": "GraphQL", "icon": "schema" },
+    { "name": "PostgreSQL", "icon": "storage" },
+    { "name": "Elastic Stack (ELK)", "icon": "query_stats" },
+    { "name": "AWS", "icon": "cloud" },
+    { "name": "Docker", "icon": "inventory_2" },
+    { "name": "Maven", "icon": "build" },
+    { "name": "CI/CD", "icon": "sync" }
+  ],
+  "experience": [
+    {
+      "company": "Naviq",
+      "lineage": "Spun off from IBS Software",
+      "tenure": "Apr 2025 – Present",
+      "location": "Thiruvananthapuram, Kerala · Hybrid",
+      "summary": "Performance engineering and real-time distributed data pipelines in the Travel & Transportation domain, combining stream processing with AI-assisted development workflows.",
+      "milestones": [
+        { "title": "Senior Software Engineer", "org": "Naviq", "period": "Oct 2026 – Present" },
+        { "title": "Senior Software Engineer", "org": "IBS Software", "period": "Apr 2025 – Oct 2026" }
+      ],
+      "tags": ["Apache Kafka", "MongoDB", "Performance Tuning", "Apache Flink", "Agentic AI","Grafana", "Spring", "PostgreSQL"]
+    },
+    {
+      "company": "LTIMindtree",
+      "lineage": "Merged from Mindtree",
+      "tenure": "Jan 2021 – Apr 2025",
+      "location": "Bengaluru, Karnataka · Hybrid",
+      "summary": "Engineered Java & Spring Boot microservices for global car-rental and travel platforms, owning multi-service delivery, GraphQL/REST APIs, and production observability.",
+      "milestones": [
+        { "title": "Senior Software Engineer", "org": "LTIMindtree", "period": "Aug 2023 – Apr 2025" },
+        { "title": "Java Software Engineer", "org": "Mindtree", "period": "Apr 2021 – Aug 2023" },
+        { "title": "Engineer Trainee", "org": "Mindtree", "period": "Jan 2021 – Apr 2021 · Remote" }
+      ],
+      "tags": ["Java", "Spring Boot", "PostgreSQL", "GraphQL", "Elastic Stack (ELK)"]
+    }
+  ],
+  "personal": {
+    "status": "Sketches, hardware tinkering, absurdism & weekend football in that order.",
+    "about": "Away from production pipelines, I sketch in monochrome, read absurdist philosophy, and build quiet personal utilities - all with a touch of whimsy.",
+    "projects": [
+      {
+        "title": "Genetic Algorithm Timetable Generator",
+        "kind": "EARLY BUILD",
+        "description": "Constraint-satisfaction timetable scheduler using evolutionary heuristics to generate conflict-free academic schedules.",
+        "tags": ["Genetic Algorithms", "Scheduling", "Optimization"]
+      },
+      {
+        "title": "Xteink X4 Pro Wireless Reading Sync",
+        "kind": "LIVE ON SITE",
+        "description": "Offline-first CrossPoint e-ink firmware plugin and GitHub Actions event outbox syncing reading sessions straight to Librī.",
+        "tags": ["ESP32 / CrossPoint", "Node.js", "GitHub Actions"],
+        "href": "coding.html",
+        "linkLabel": "Read Case Study →"
+      },
+      {
+        "title": "E-Book Organizer",
+        "kind": "PERSONAL",
+        "description": "Quiet personal utility built to curate, tag, and organize a private digital reading collection.",
+        "tags": ["Private Utility", "Library Tooling"]
+      },
+      {
+        "title": "Personal Finance Tracker",
+        "kind": "PERSONAL",
+        "description": "Minimal local-first personal expense and cashflow tracker built for everyday clarity.",
+        "tags": ["Private Utility", "Personal Finance"]
+      }
+    ],
+    "featuredArt": [
+      { "title": "Avatar", "category": "Tattoo Sketch", "thumb": "assets/images/art/thumbs/Avatar.webp", "full": "assets/images/art/Avatar.jpg" },
+      { "title": "Blood Rose", "category": "Sketch", "thumb": "assets/images/art/thumbs/Blood_Rose.webp", "full": "assets/images/art/Blood_Rose.jpeg" },
+      { "title": "Memento Mori", "category": "Sketch", "thumb": "assets/images/art/thumbs/Memento_Mori.webp", "full": "assets/images/art/Memento_Mori.jpeg" },
+      { "title": "Non Omnis Moriar", "category": "Sketch", "thumb": "assets/images/art/thumbs/Non_Omnis_Moriar.webp", "full": "assets/images/art/Non_Omnis_Moriar.jpeg" },
+      { "title": "Pulp Fiction", "category": "Art", "thumb": "assets/images/art/thumbs/Pulp_Fiction.webp", "full": "assets/images/art/Pulp_Fiction.jpg" },
+      { "title": "Walter White", "category": "Portrait", "thumb": "assets/images/art/thumbs/Walter_White.webp", "full": "assets/images/art/Walter_White.jpeg" }
+    ]
+  }
+}

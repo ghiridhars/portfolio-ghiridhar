@@ -198,42 +198,6 @@ function initThemeToggle() {
 }
 
 /**
- * Mobile Navigation Toggle
- * Handles opening and closing the mobile menu
- */
-function initMobileNav() {
-    const navToggle = document.querySelector('.nav-toggle');
-    const navMenu = document.querySelector('.nav-menu');
-    
-    if (navToggle && navMenu) {
-        navToggle.addEventListener('click', () => {
-            navMenu.classList.toggle('active');
-            
-            // Optional: Update aria-expanded for accessibility
-            const isExpanded = navMenu.classList.contains('active');
-            navToggle.setAttribute('aria-expanded', isExpanded);
-        });
-        
-        // Close menu when clicking on a nav link
-        const navLinks = document.querySelectorAll('.nav-menu a');
-        navLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                navMenu.classList.remove('active');
-                navToggle.setAttribute('aria-expanded', 'false');
-            });
-        });
-        
-        // Close menu when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!navToggle.contains(e.target) && !navMenu.contains(e.target)) {
-                navMenu.classList.remove('active');
-                navToggle.setAttribute('aria-expanded', 'false');
-            }
-        });
-    }
-}
-
-/**
  * Smooth Scrolling for Anchor Links
  * Adds smooth scrolling behavior to internal anchor links
  */
@@ -272,7 +236,6 @@ function initGlitchEffect() {
         'h1',
         'h2', 
         'h3',
-        '.nav-menu a',
         '.btn',
         '.section-title'
     ];
@@ -493,22 +456,6 @@ function initStoicQuote() {
 }
 
 /**
- * Add Active Class to Current Page Nav Link
- * Highlights the current page in the navigation
- */
-function highlightCurrentPage() {
-    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-    const navLinks = document.querySelectorAll('.nav-menu a');
-    
-    navLinks.forEach(link => {
-        const href = link.getAttribute('href');
-        if (href === currentPage) {
-            link.classList.add('active');
-        }
-    });
-}
-
-/**
  * Show/Hide Scroll to Top Button
  * Displays a button to scroll back to top when user scrolls down
  */
@@ -659,7 +606,8 @@ function initScrollAnimations() {
         '.tech-item',
     ];
 
-    const elements = document.querySelectorAll(animatableSelectors.join(', '));
+    const elements = Array.from(document.querySelectorAll(animatableSelectors.join(', ')))
+        .filter(el => !el.closest('[data-mode-panel]'));
 
     // Set initial hidden state
     elements.forEach(el => {
@@ -706,12 +654,10 @@ function initScrollAnimations() {
 document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();           // Initialize theme first
     initSisyphusLogo();          // Initialize kinetic Sisyphus logo microphysics
-    initMobileNav();
     initSmoothScroll();
     initGlitchEffect();          // Initialize glitch effect on hover
     initPoetry();                // Initialize Poetry API
     initStoicQuote();            // Initialize Stoic quote API
-    highlightCurrentPage();
     initScrollToTop();
     initScrollProgress();        // Initialize scroll progress bar
     initSiteStats();             // Initialize footer site stats
@@ -725,9 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Export functions if using modules (optional for learning)
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-        initMobileNav,
         initSmoothScroll,
-        highlightCurrentPage,
         initScrollToTop,
         initSiteStats,
         initSisyphusLogo,

@@ -105,19 +105,17 @@
  * - Disable transitions by default for plain design
  * - Enable specific transitions where needed via classes
  */
-*:not(.transition-enabled):not(.theme-toggle):not(.nav-toggle):not(.btn) {
+*:not(.transition-enabled):not(.theme-toggle):not(.btn) {
     transition: none;
 }
 
 /* Elements that should have transitions */
 .transition-enabled,
 .theme-toggle,
-.nav-toggle,
 .btn,
 .card,
 .book-item,
 .portfolio-item,
-.nav-menu a,
 .scroll-progress {
     transition: var(--transition-base);
 }
@@ -223,6 +221,12 @@ body {
 .book-filters,
 .status-filters,
 .systems-section,
+.stack-section,
+.career-section,
+.recent-repos-section,
+.home-art-section,
+.personal-projects-section,
+.home-reading-section,
 .error-404-section,
 .projects-section {
     background-color: transparent !important;
@@ -372,6 +376,74 @@ img {
     color: var(--text-dark);
     font-weight: 600;
     letter-spacing: -0.01em;
+}
+
+/* Unified Minimal Header Controls ([ PRO | PERSONAL ] + Theme Toggle) */
+.home-nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.mode-switch {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1.5px solid var(--border-color);
+    background-color: var(--bg-white);
+    padding: 2px;
+    gap: 2px;
+}
+
+.mode-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    color: var(--text-dark);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    padding: 0.42rem 0.78rem;
+    cursor: pointer;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.mode-btn:hover:not(.active) {
+    background-color: var(--bg-hover);
+    color: var(--text-dark);
+}
+
+.mode-btn.active,
+.mode-btn[aria-pressed="true"] {
+    background-color: var(--text-dark);
+    color: var(--bg-white);
+}
+
+.navbar-home .theme-toggle {
+    margin-left: 0;
+    margin-top: 0;
+}
+
+@media (max-width: 480px) {
+    .navbar-home .container {
+        padding: 0 1rem;
+    }
+
+    .home-nav-controls {
+        gap: 0.45rem;
+    }
+
+    .mode-btn {
+        font-size: 0.68rem;
+        padding: 0.38rem 0.55rem;
+        letter-spacing: 0.06em;
+    }
 }
 
 /* ========================================
@@ -695,35 +767,6 @@ img {
     }
 }
 
-/* Navigation Menu */
-.nav-menu {
-    display: flex;
-    list-style: none;
-    gap: var(--spacing-lg);
-    margin: 0;
-    align-items: center;
-}
-
-.nav-menu a {
-    color: var(--text-dark);
-    font-weight: 400;
-    padding: 0;
-    position: relative;
-    transition: none;
-    font-size: 1rem;
-    text-decoration: none;
-}
-
-.nav-menu a:hover,
-.nav-menu a.active {
-    color: var(--text-dark);
-    text-decoration: underline;
-}
-
-.nav-menu a::after {
-    display: none;
-}
-
 /* Theme Toggle Button */
 .theme-toggle {
     background: none;
@@ -786,49 +829,6 @@ img {
 
 [data-theme="light"] .theme-icon.moon {
     display: none;
-}
-
-/* Hamburger Menu (Mobile) */
-.nav-toggle {
-    display: none;
-    background: none;
-    border: none;
-    cursor: pointer;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    align-items: center;
-    justify-content: center;
-    touch-action: manipulation;
-}
-
-.hamburger {
-    display: block;
-    width: 25px;
-    height: 2px;
-    background-color: var(--text-dark);
-    position: relative;
-    transition: background-color var(--transition-fast);
-}
-
-.hamburger::before,
-.hamburger::after {
-    content: '';
-    position: absolute;
-    width: 25px;
-    height: 2px;
-    background-color: var(--text-dark);
-    transition: transform var(--transition-base);
-}
-
-.hamburger::before {
-    transform: translateY(-8px);
-}
-
-.hamburger::after {
-    transform: translateY(8px);
 }
 
 /* ========================================
@@ -1205,11 +1205,6 @@ img {
 
 /* Tablet and below */
 @media (max-width: 768px) {
-    /* Navigation */
-    .nav-toggle {
-        display: flex;
-    }
-
     /* Ambient HUD Mobile */
     .ambient-hud {
         bottom: max(0.85rem, env(safe-area-inset-bottom));
@@ -1224,38 +1219,6 @@ img {
     
     .hud-cond {
         display: none;
-    }
-    
-    .nav-menu {
-        position: fixed;
-        left: -100%;
-        top: var(--nav-height, 70px);
-        flex-direction: column;
-        background-color: var(--bg-white);
-        width: 100%;
-        max-height: calc(100vh - var(--nav-height, 70px));
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        text-align: center;
-        transition: left var(--transition-base);
-        box-shadow: var(--shadow-lg);
-        padding: var(--spacing-md) 0 max(var(--spacing-md), env(safe-area-inset-bottom));
-        border-bottom: 2px solid var(--border-color);
-        gap: var(--spacing-xs);
-    }
-    
-    .nav-menu.active {
-        left: 0;
-    }
-    
-    .nav-menu a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 44px;
-        padding: 0.5rem 1.5rem;
-        font-size: 1.05rem;
-        width: auto;
     }
     
     /* Keep theme toggle accessible in mobile */

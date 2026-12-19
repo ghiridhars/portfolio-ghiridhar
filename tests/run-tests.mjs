@@ -24,7 +24,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-const HTML_PAGES = ['index.html', 'portfolio.html', 'books.html', 'coding.html', 'contact.html', '404.html'];
+const HTML_PAGES = ['index.html', 'portfolio.html', 'books.html', 'coding.html', '404.html'];
 const BANNED_NON_MONOCHROME_HEX = ['#ef4444', '#22c55e', '#f59e0b', '#ff4444', '#dc2626', '#0f0'];
 
 test('All JavaScript and MJS files pass Node syntax check', () => {
@@ -53,6 +53,9 @@ test('HTML pages satisfy core structure, shared placeholders, asset links, and h
         assert.match(html, /<main id="main-content">/, `${page}: missing main-content landmark`);
         assert.match(html, /<div id="footer-placeholder"><\/div>/, `${page}: missing footer-placeholder`);
         assert.match(html, /<div id="hud-placeholder"><\/div>/, `${page}: missing hud-placeholder`);
+        assert.match(html, /class="mode-switch"/, `${page}: missing unified mode-switch header`);
+        assert.doesNotMatch(html, /class="nav-menu"/, `${page}: legacy nav-menu must be removed`);
+        assert.doesNotMatch(html, /footer-site-nav/, `${page}: footer-site-nav must not exist`);
         assert.match(html, /localStorage\.getItem\('theme'\)/, `${page}: missing synchronous head theme init`);
         assert.match(html, /property="og:image"/, `${page}: missing og:image meta tag`);
         assert.match(html, /name="twitter:card"/, `${page}: missing twitter:card meta tag`);
@@ -86,7 +89,7 @@ test('HTML pages satisfy core structure, shared placeholders, asset links, and h
                 ) {
                     continue;
                 }
-                const cleanRef = ref.split('?')[0];
+                const cleanRef = ref.split(/[?#]/)[0];
                 assert.ok(
                     fs.existsSync(path.join(REPO_ROOT, cleanRef)),
                     `${page}: referenced asset does not exist: ${cleanRef}`
@@ -233,8 +236,8 @@ test('contact.js validateForm, formatPlainMessage, and buildMailtoHref work clea
     assert.ok(mailto.includes('Line%201%0ALine%202'));
 });
 
-test('Removed integrations (Tech Radar, NASA APOD, EmailJS, Book Quiz) have no remnants in app files', () => {
-    const forbidden = ['tech-radar-section', 'TECH_RADAR_CONFIG', 'api.nasa.gov', 'apod-section', 'emailjs', 'opentdb.com', 'triviaQuestions'];
+test('Removed integrations (Tech Radar, NASA APOD, EmailJS, Book Quiz, 3D Gallery, Physics, Contact page) have no remnants in app files', () => {
+    const forbidden = ['tech-radar-section', 'TECH_RADAR_CONFIG', 'api.nasa.gov', 'apod-section', 'emailjs', 'opentdb.com', 'triviaQuestions', 'gallery3d', 'physics.js', 'physics.css', 'contact.html'];
     for (const relDir of ['.', 'css', 'js']) {
         const dirPath = path.join(REPO_ROOT, relDir);
         for (const file of fs.readdirSync(dirPath)) {
@@ -521,4 +524,61 @@ test('SEO, 404, WebP thumbnails, OG card, and CI workflow invariants', () => {
         totalBytes += buf.length;
     }
     assert.ok(totalBytes < 1_250_000, `Expected combined thumbs < 1.25 MB, got ${totalBytes} bytes`);
+});
+
+test('data/profile.json validates schema, asset paths, and confidentiality discipline', () => {
+    const profilePath = path.join(REPO_ROOT, 'data', 'profile.json');
+    assert.ok(fs.existsSync(profilePath), 'Missing data/profile.json');
+
+    const raw = fs.readFileSync(profilePath, 'utf8');
+    const profile = JSON.parse(raw);
+
+    assert.match(profile.updatedAt, /^\d{4}-\d{2}$/, 'updatedAt must match YYYY-MM');
+    assert.equal(profile.currentCompany, 'Naviq');
+    assert.ok(Array.isArray(profile.workingWithNow) && profile.workingWithNow.length >= 4);
+    assert.ok(Array.isArray(profile.coreStack) && profile.coreStack.length >= 4);
+    assert.equal(profile.experience.length, 2, 'Expected 2 grouped career chapters');
+    assert.ok(profile.personal && Array.isArray(profile.personal.projects) && profile.personal.projects.length >= 4);
+    assert.ok(Array.isArray(profile.personal.featuredArt) && profile.personal.featuredArt.length >= 4);
+
+    for (const art of profile.personal.featuredArt) {
+        assert.ok(fs.existsSync(path.join(REPO_ROOT, art.thumb)), `Missing featuredArt thumb: ${art.thumb}`);
+        assert.ok(fs.existsSync(path.join(REPO_ROOT, art.full)), `Missing featuredArt full image: ${art.full}`);
+    }
+
+    assert.ok(!raw.toLowerCase().includes('price aggregation'), 'Confidential project wording must not appear in profile.json');
+});
+
+test('home.js dual-mode helpers and index.html mode-switch invariants', () => {
+    const home = require(path.join(REPO_ROOT, 'js', 'home.js'));
+
+    assert.equal(home.resolveInitialMode(''), 'professional');
+    assert.equal(home.resolveInitialMode('?mode=professional'), 'professional');
+    assert.equal(home.resolveInitialMode('?mode=personal'), 'personal');
+    assert.equal(home.resolveInitialMode('?mode=PERSONAL&foo=1'), 'personal');
+    assert.equal(home.resolveInitialMode('?mode=unknown'), 'professional');
+
+    assert.equal(home.formatUpdatedMonth('2026-12'), 'DEC 2026');
+    assert.equal(home.formatUpdatedMonth('2027-01'), 'JAN 2027');
+
+    const nowMs = Date.parse('2026-12-19T12:00:00Z');
+    assert.equal(home.formatRelativePushDate('2026-12-19T11:30:00Z', nowMs), 'JUST NOW');
+    assert.equal(home.formatRelativePushDate('2026-12-19T07:00:00Z', nowMs), '5H AGO');
+    assert.equal(home.formatRelativePushDate('2026-12-16T12:00:00Z', nowMs), '3D AGO');
+    assert.equal(home.formatRelativePushDate('2026-09-10T12:00:00Z', nowMs), 'SEP 2026');
+
+    assert.equal(home.buildModeUrl('/', '', '', 'personal'), '/?mode=personal');
+    assert.equal(home.buildModeUrl('/', '?mode=personal', '', 'professional'), '/');
+    assert.equal(home.buildModeUrl('/index.html', '?foo=1&mode=personal', '#top', 'professional'), '/index.html?foo=1#top');
+
+    const indexHtml = fs.readFileSync(path.join(REPO_ROOT, 'index.html'), 'utf8');
+    assert.match(indexHtml, /data-home-mode/, 'index.html must initialize data-home-mode synchronously in <head>');
+    assert.match(indexHtml, /data-mode-btn="professional"/, 'index.html must render PRO toggle button');
+    assert.match(indexHtml, /data-mode-btn="personal"/, 'index.html must render PERSONAL toggle button');
+    assert.match(indexHtml, /data-mode-panel="professional"/, 'index.html must render professional panel');
+    assert.match(indexHtml, /data-mode-panel="personal"/, 'index.html must render personal panel');
+    assert.match(indexHtml, /id="contactModalBackdrop"/, 'index.html must include in-page contact modal');
+    assert.match(indexHtml, /id="proRecentRepos"/, 'index.html must include Pro recently committed repos');
+    assert.match(indexHtml, /id="personalRecentRepos"/, 'index.html must include Personal recently committed repos');
+    assert.match(indexHtml, /portfolio\.html#litterae/, 'index.html Personal mode must link to Litterae anchor');
 });
