@@ -7,6 +7,12 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Coding — Ghiridhar S">
     <meta property="og:description" content="GitHub engineering activity, language footprint, and featured backend projects.">
+    <meta property="og:url" content="https://ghiridhars.github.io/portfolio-ghiridhar/coding.html">
+    <meta property="og:image" content="https://ghiridhars.github.io/portfolio-ghiridhar/assets/images/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://ghiridhars.github.io/portfolio-ghiridhar/assets/images/og-card.png">
     <title>Coding — Ghiridhar S</title>
     <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark');}catch(_){document.documentElement.setAttribute('data-theme','dark');}})();</script>
     
@@ -178,6 +184,56 @@
                 <div class="lang-balance-bar" id="langBalanceBar" aria-label="GitHub language distribution"></div>
                 <div class="lang-balance-legend" id="langBalanceLegend"></div>
             </div>
+        </div>
+    </section>
+
+    <!-- Selected Systems Case Study -->
+    <section class="systems-section">
+        <div class="container">
+            <h2 class="section-title">Selected Systems</h2>
+            <article class="system-case-card">
+                <div class="project-header">
+                    <div>
+                        <p class="system-kicker">[ EMBEDDED TELEMETRY // EVENT-DRIVEN SYNC ]</p>
+                        <h3 class="project-title">
+                            <span class="folder-icon"><span class="material-symbols-sharp" aria-hidden="true">memory</span></span>
+                            Xteink X4 Pro → GitHub Actions Wireless Reading Sync
+                        </h3>
+                    </div>
+                    <div class="project-links">
+                        <a href="https://github.com/ghiridhars/portfolio-ghiridhar/tree/main/xteink/plugins/gh-sync" class="icon-link" target="_blank" rel="noopener noreferrer">
+                            <span>Plugin</span>
+                        </a>
+                        <a href="https://github.com/ghiridhars/portfolio-ghiridhar/blob/main/scripts/sync-xteink.mjs" class="icon-link" target="_blank" rel="noopener noreferrer">
+                            <span>Sync CLI</span>
+                        </a>
+                        <a href="books.html" class="icon-link">
+                            <span>Live Desk</span>
+                        </a>
+                    </div>
+                </div>
+                <p class="project-description">
+                    Offline-first telemetry pipeline connecting an ESP32-C3 e-ink reader running CrossPoint firmware directly to this static site—recording reading sessions locally on microSD and publishing updates on demand via GitHub Actions without intermediate servers.
+                </p>
+                <div class="system-flow-diagram" role="img" aria-label="Pipeline diagram: Xteink X4 Pro events.jsonl to GitHub Actions ingest-event to data/reading-progress.json to Librī Desk">
+                    [ Xteink X4 Pro · events.jsonl ] ──(HTTPS workflow_dispatch)──▶ [ GitHub Actions · ingest-event ] ──▶ [ data/reading-progress.json ] ──▶ [ Librī Desk ]
+                </div>
+                <details class="system-arch-details">
+                    <summary class="system-arch-summary">Inspect Architecture &amp; Design Decisions</summary>
+                    <ul class="system-arch-list">
+                        <li><strong>RAM &amp; Battery Constraints:</strong> CrossPoint runs on ~380 KB usable RAM; Wi-Fi stays powered off during reading and sleep while forward page turns (&gt;= 10s dwell) append basis-point (0–10000) progress events to <code>.crosspoint/plugins/gh-sync/events.jsonl</code>.</li>
+                        <li><strong>Least-Privilege Security:</strong> Triggering <em>Sync Progress</em> dispatches queued sessions to GitHub's <code>workflow_dispatch</code> REST endpoint using a Fine-Grained PAT scoped strictly to <code>Actions: write</code> (zero repository contents-write credentials stored on the SD card).</li>
+                        <li><strong>Idempotent Ingestion Gate:</strong> <code>scripts/sync-xteink.mjs ingest-event</code> resolves KOReader partial-MD5 / CrossPoint MurmurHash2 identifiers, deduplicates retries via <code>processedEventIds</code>, runs <code>npm test</code>, and commits <code>data/reading-progress.json</code>.</li>
+                    </ul>
+                </details>
+                <div class="project-tech">
+                    <span class="tech-tag">ESP32 / CrossPoint</span>
+                    <span class="tech-tag">Node.js ESM</span>
+                    <span class="tech-tag">GitHub Actions</span>
+                    <span class="tech-tag">Idempotent Outbox</span>
+                    <span class="tech-tag">Fine-Grained PAT</span>
+                </div>
+            </article>
         </div>
     </section>
 

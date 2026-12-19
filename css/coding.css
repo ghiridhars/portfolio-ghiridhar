@@ -564,3 +564,95 @@
         font-size: 2rem;
     }
 }
+
+/* ========================================
+   SELECTED SYSTEMS CASE STUDY
+   ======================================== */
+
+.systems-section {
+    padding: var(--spacing-xl) 0;
+}
+
+.system-case-card {
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    padding: var(--spacing-lg);
+    transition: border-color 0.25s ease;
+}
+
+.system-case-card:hover {
+    border-color: var(--text-dark);
+}
+
+.system-case-card .project-header {
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+
+.system-case-card .project-links {
+    flex-wrap: wrap;
+}
+
+.system-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 0 0 0.35rem 0;
+}
+
+.system-flow-diagram {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    padding: 0.75rem;
+    margin: var(--spacing-md) 0;
+    background-color: var(--panel-bg-alt);
+    border: 1px dashed var(--panel-border);
+    color: var(--text-dark);
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.system-arch-details {
+    margin-bottom: var(--spacing-md);
+    border: 1px solid var(--panel-border);
+    background-color: var(--panel-bg-alt);
+}
+
+.system-arch-summary {
+    padding: 0.6rem 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text-dark);
+}
+
+.system-arch-summary:hover {
+    background-color: var(--bg-hover);
+}
+
+.system-arch-list {
+    margin: 0;
+    padding: 0.75rem 1.25rem 0.85rem 2rem;
+    border-top: 1px solid var(--panel-border);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.65;
+    color: var(--text-dark);
+}
+
+.system-arch-list li + li {
+    margin-top: 0.45rem;
+}
+
+.system-arch-list code {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    padding: 0.05rem 0.25rem;
+    border: 1px solid var(--panel-border);
+    background-color: var(--bg-white);
+}

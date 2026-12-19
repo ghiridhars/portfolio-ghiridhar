@@ -24,7 +24,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-const HTML_PAGES = ['index.html', 'portfolio.html', 'books.html', 'coding.html', 'contact.html'];
+const HTML_PAGES = ['index.html', 'portfolio.html', 'books.html', 'coding.html', 'contact.html', '404.html'];
 const BANNED_NON_MONOCHROME_HEX = ['#ef4444', '#22c55e', '#f59e0b', '#ff4444', '#dc2626', '#0f0'];
 
 test('All JavaScript and MJS files pass Node syntax check', () => {
@@ -54,6 +54,8 @@ test('HTML pages satisfy core structure, shared placeholders, asset links, and h
         assert.match(html, /<div id="footer-placeholder"><\/div>/, `${page}: missing footer-placeholder`);
         assert.match(html, /<div id="hud-placeholder"><\/div>/, `${page}: missing hud-placeholder`);
         assert.match(html, /localStorage\.getItem\('theme'\)/, `${page}: missing synchronous head theme init`);
+        assert.match(html, /property="og:image"/, `${page}: missing og:image meta tag`);
+        assert.match(html, /name="twitter:card"/, `${page}: missing twitter:card meta tag`);
 
         const h1Count = (html.match(/<h1[\s>]/g) || []).length;
         assert.equal(h1Count, 1, `${page}: expected exactly 1 <h1>, found ${h1Count}`);
@@ -66,22 +68,30 @@ test('HTML pages satisfy core structure, shared placeholders, asset links, and h
             );
         }
 
-        // Verify referenced local stylesheets and scripts exist
-        for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-            const ref = match[1];
-            if (
-                ref.startsWith('http://') ||
-                ref.startsWith('https://') ||
-                ref.startsWith('mailto:') ||
-                ref.startsWith('#')
-            ) {
-                continue;
+        // Verify referenced local stylesheets, scripts, images, and srcset entries exist
+        for (const match of html.matchAll(/(href|src|srcset)="([^"]+)"/g)) {
+            const attrName = match[1];
+            const rawAttr = match[2];
+            const candidates = attrName === 'srcset'
+                ? rawAttr.split(',').map(part => part.trim().split(/\s+/)[0])
+                : [rawAttr.trim()];
+
+            for (const ref of candidates) {
+                if (
+                    !ref ||
+                    ref.startsWith('http://') ||
+                    ref.startsWith('https://') ||
+                    ref.startsWith('mailto:') ||
+                    ref.startsWith('#')
+                ) {
+                    continue;
+                }
+                const cleanRef = ref.split('?')[0];
+                assert.ok(
+                    fs.existsSync(path.join(REPO_ROOT, cleanRef)),
+                    `${page}: referenced asset does not exist: ${cleanRef}`
+                );
             }
-            const cleanRef = ref.split('?')[0];
-            assert.ok(
-                fs.existsSync(path.join(REPO_ROOT, cleanRef)),
-                `${page}: referenced asset does not exist: ${cleanRef}`
-            );
         }
     }
 });
@@ -223,8 +233,8 @@ test('contact.js validateForm, formatPlainMessage, and buildMailtoHref work clea
     assert.ok(mailto.includes('Line%201%0ALine%202'));
 });
 
-test('Removed integrations (Tech Radar, NASA APOD, EmailJS) have no remnants in app files', () => {
-    const forbidden = ['tech-radar-section', 'TECH_RADAR_CONFIG', 'api.nasa.gov', 'apod-section', 'emailjs'];
+test('Removed integrations (Tech Radar, NASA APOD, EmailJS, Book Quiz) have no remnants in app files', () => {
+    const forbidden = ['tech-radar-section', 'TECH_RADAR_CONFIG', 'api.nasa.gov', 'apod-section', 'emailjs', 'opentdb.com', 'triviaQuestions'];
     for (const relDir of ['.', 'css', 'js']) {
         const dirPath = path.join(REPO_ROOT, relDir);
         for (const file of fs.readdirSync(dirPath)) {
@@ -471,4 +481,44 @@ test('CrossPoint gh-sync plugin manifest conforms to firmware path, event, and w
 
     const workflowPath = path.join(REPO_ROOT, '.github', 'workflows', config.workflow);
     assert.ok(fs.existsSync(workflowPath), `Expected matching GitHub workflow at ${workflowPath}`);
+});
+
+test('SEO, 404, WebP thumbnails, OG card, and CI workflow invariants', () => {
+    const requiredFiles = [
+        'robots.txt',
+        'sitemap.xml',
+        '404.html',
+        path.join('.github', 'workflows', 'ci.yml'),
+        path.join('assets', 'images', 'og-card.png')
+    ];
+    for (const rel of requiredFiles) {
+        assert.ok(fs.existsSync(path.join(REPO_ROOT, rel)), `Missing expected file: ${rel}`);
+    }
+
+    const ogBuf = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'images', 'og-card.png'));
+    assert.equal(ogBuf.subarray(0, 4).toString('hex'), '89504e47', 'og-card.png must be a valid PNG');
+    assert.equal(ogBuf.readUInt32BE(16), 1200, 'og-card.png width must be 1200px');
+    assert.equal(ogBuf.readUInt32BE(20), 630, 'og-card.png height must be 630px');
+
+    const expectedThumbs = [
+        'Avatar.webp',
+        'Blood_Rose.webp',
+        'Hulk_WallArt.webp',
+        'Memento_Mori.webp',
+        'Non_Omnis_Moriar.webp',
+        'Pulp_Fiction.webp',
+        'Robin_Williams.webp',
+        'Ronaldo_WallArt.webp',
+        'Walter_White.webp'
+    ];
+    let totalBytes = 0;
+    for (const name of expectedThumbs) {
+        const thumbPath = path.join(REPO_ROOT, 'assets', 'images', 'art', 'thumbs', name);
+        assert.ok(fs.existsSync(thumbPath), `Missing WebP thumbnail: ${name}`);
+        const buf = fs.readFileSync(thumbPath);
+        assert.equal(buf.subarray(0, 4).toString('ascii'), 'RIFF', `${name} must start with RIFF`);
+        assert.equal(buf.subarray(8, 12).toString('ascii'), 'WEBP', `${name} must contain WEBP signature`);
+        totalBytes += buf.length;
+    }
+    assert.ok(totalBytes < 1_250_000, `Expected combined thumbs < 1.25 MB, got ${totalBytes} bytes`);
 });

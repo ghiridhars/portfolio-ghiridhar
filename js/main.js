@@ -649,6 +649,7 @@ function initScrollAnimations() {
         '.stat-card',
         '.repo-card',
         '.project-card',
+        '.system-case-card',
         '.book-item',
         '.portfolio-item:not(.portfolio-item-hidden)',
         '.stoic-quote-card',

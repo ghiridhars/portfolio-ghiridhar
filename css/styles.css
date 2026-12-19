@@ -213,7 +213,6 @@ body {
 .portfolio-section,
 .reading-stats,
 .book-library,
-.trivia-section,
 .github-stats,
 .tech-stack,
 .contribution-calendar,
@@ -223,6 +222,8 @@ body {
 .book-controls,
 .book-filters,
 .status-filters,
+.systems-section,
+.error-404-section,
 .projects-section {
     background-color: transparent !important;
     position: relative;
@@ -236,12 +237,10 @@ body {
 .solid-bg,
 .card,
 .book-item,
-.books-hub-card,
 .portfolio-item,
 .stat-card,
 .stoic-quote-card,
 .poetry-card,
-.trivia-container,
 .contact-form-wrapper,
 .info-item,
 .social-links-vertical,
@@ -252,10 +251,7 @@ body {
 .tech-label,
 .calendar-grid,
 .repo-card,
-.project-card,
-.trivia-start,
-.trivia-quiz,
-.trivia-results {
+.project-card {
     background-color: var(--bg-white);
     position: relative;
     z-index: 2;
@@ -1589,6 +1585,7 @@ img {
     .stat-card,
     .repo-card,
     .project-card,
+    .system-case-card,
     .book-item,
     .portfolio-item,
     .stoic-quote-card,
@@ -1661,4 +1658,46 @@ select:focus-visible {
 .hero-buttons .btn:focus-visible,
 .cta-section .btn:focus-visible {
     outline-color: var(--text-cosmos);
+}
+
+/* Custom 404 Error Page */
+.error-404-section {
+    background: transparent;
+    padding: var(--spacing-2xl) 0;
+    min-height: calc(100vh - 280px);
+    display: flex;
+    align-items: center;
+}
+
+.error-404-card {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: var(--spacing-2xl);
+    background-color: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    text-align: center;
+}
+
+.error-404-code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: var(--spacing-sm);
+}
+
+.error-404-copy {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--text-dark);
+    margin-bottom: var(--spacing-lg);
+}
+
+.error-404-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
 }

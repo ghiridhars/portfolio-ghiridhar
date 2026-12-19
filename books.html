@@ -3,10 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Personal book archive, E-Ink reading desk, CrossPoint telemetry, and literary trivia by Ghiridhar S.">
+    <meta name="description" content="Personal book archive, 2D E-Ink reading desk, and CrossPoint reading telemetry by Ghiridhar S.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Librī — Ghiridhar S">
-    <meta property="og:description" content="Personal book archive, E-Ink reading desk, CrossPoint telemetry, and literary trivia.">
+    <meta property="og:description" content="Personal book archive, 2D E-Ink reading desk, and CrossPoint reading telemetry by Ghiridhar S.">
+    <meta property="og:url" content="https://ghiridhars.github.io/portfolio-ghiridhar/books.html">
+    <meta property="og:image" content="https://ghiridhars.github.io/portfolio-ghiridhar/assets/images/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://ghiridhars.github.io/portfolio-ghiridhar/assets/images/og-card.png">
     <title>Librī — Ghiridhar S</title>
     <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark');}catch(_){document.documentElement.setAttribute('data-theme','dark');}})();</script>
     
@@ -102,7 +108,7 @@
         <section class="page-header">
             <div class="container">
                 <h1 class="page-title">Librī</h1>
-                <p class="page-subtitle">Reading desk, book ledger &amp; literary trivia</p>
+                <p class="page-subtitle">2D E-Ink reading desk &amp; curated book ledger</p>
             </div>
         </section>
 
@@ -218,85 +224,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
-
-        <!-- Collapsible Book Quiz Drawer -->
-        <section class="books-hub-section">
-            <div class="container books-hub-container">
-                <article class="books-hub-card" id="cardQuiz" data-card="quiz">
-                    <header class="hub-card-header" id="headerQuiz" role="button" tabindex="0" aria-expanded="false" aria-controls="contentQuiz" aria-label="Toggle Book Quiz card">
-                        <div class="hub-card-header-left">
-                            <span class="hub-card-badge">[ TRIVIA ENGINE ]</span>
-                            <h2 class="hub-card-title">
-                                <span class="material-symbols-sharp hub-card-icon">quiz</span>
-                                Book Quiz
-                            </h2>
-                            <p class="hub-card-summary">Challenge your literary memory with 10 randomized classic and contemporary trivia questions.</p>
-                        </div>
-                        <div class="hub-card-header-right">
-                            <span class="hub-card-action">
-                                <span class="action-text">Launch Quiz</span>
-                                <span class="material-symbols-sharp chevron-icon">keyboard_arrow_down</span>
-                            </span>
-                        </div>
-                    </header>
-
-                    <div class="hub-card-body" id="contentQuiz" style="display: none;">
-                        <div class="trivia-container" id="triviaContainer">
-                            <!-- Start Screen -->
-                            <div class="trivia-start" id="triviaStart">
-                                <p class="trivia-description">Test your knowledge of books and literature! Answer 10 multiple-choice questions and see how well you know the literary world.</p>
-                                <button class="trivia-btn-primary" id="startTriviaBtn">
-                                    <span class="material-symbols-sharp">quiz</span>
-                                    <span>Start Quiz</span>
-                                </button>
-                            </div>
-
-                            <!-- Quiz Screen -->
-                            <div class="trivia-quiz hidden" id="triviaQuiz">
-                                <div class="trivia-header">
-                                    <div class="trivia-progress">
-                                        <span>Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span></span>
-                                    </div>
-                                    <div class="trivia-score">
-                                        Score: <span id="triviaScore">0</span>
-                                    </div>
-                                </div>
-
-                                <div class="trivia-question-card">
-                                    <p class="trivia-difficulty" id="triviaDifficulty">Medium</p>
-                                    <h3 class="trivia-question" id="triviaQuestion">Loading question...</h3>
-                                    
-                                    <div class="trivia-answers" id="triviaAnswers">
-                                        <!-- Answer buttons inserted here -->
-                                    </div>
-
-                                    <div class="trivia-feedback hidden" id="triviaFeedback" role="status" aria-live="polite">
-                                        <p class="feedback-text" id="feedbackText"></p>
-                                        <button class="trivia-btn-secondary" id="nextQuestionBtn">Next Question</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Results Screen -->
-                            <div class="trivia-results hidden" id="triviaResults">
-                                <h3 class="results-title">Quiz Complete!</h3>
-                                <div class="results-score">
-                                    <span class="score-value" id="finalScore">0</span>
-                                    <span class="score-total">/ <span id="totalScore">10</span></span>
-                                </div>
-                                <p class="results-message" id="resultsMessage">Great job!</p>
-                                <div class="results-actions">
-                                    <button class="trivia-btn-primary" id="playAgainBtn">
-                                        <span class="material-symbols-sharp">refresh</span>
-                                        <span>Play Again</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </article>
             </div>
         </section>
     </main>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ghiridhars.github.io/portfolio-ghiridhar/sitemap.xml
