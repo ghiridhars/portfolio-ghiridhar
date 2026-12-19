@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-12T03:31:43.000Z",
+  "syncedAt": "2026-12-19T05:00:21.000Z",
   "source": "xteink-crosspoint-gha",
   "books": {
     "4666703e9a8df853c465eeabe6278c5c": {
@@ -28,9 +28,17 @@
       "device": "Xteink X4 Pro (CrossPoint)",
       "readingSeconds": 11,
       "sessions": 1
+    },
+    "38d4523617439fa701387b18da137f15": {
+      "percentage": 0.0301,
+      "updatedAt": "2026-12-19T05:00:21.000Z",
+      "device": "Xteink X4 Pro (CrossPoint)",
+      "readingSeconds": 91,
+      "sessions": 1
     }
   },
   "processedEventIds": [
-    "7be01f76-1"
+    "7be01f76-1",
+    "6fd10a0a-1"
   ]
 }
